@@ -1,0 +1,16 @@
+datasource db {
+  provider = "postgresql" // or your preferred provider
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model UserProgress {
+  id        Int      @id @default(autoincrement())
+  userId    String   @unique
+  progress  Json     // Stores the complete progress JSON
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

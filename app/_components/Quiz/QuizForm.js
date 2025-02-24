@@ -7,6 +7,12 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
 
   const handleSubmit = () => {    
     onSubmit(userAnswer);
+    // Don't clear input immediately so user can see what they typed
+  };
+
+  const handleNext = () => {
+    onNext();
+    setUserAnswer(""); // Clear input when moving to next question
   };
 
   return (
@@ -17,7 +23,7 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
           if (!isSubmitted && userAnswer.trim()) {
             handleSubmit();
           } else if (isSubmitted) {
-            onNext();
+            handleNext();
           }
         }}
       >

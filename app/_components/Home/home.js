@@ -1,9 +1,10 @@
+"use client";
 import { useState } from "react";
 import {
   generateQuestionsForTense,
   getAvailableVerbs,
-} from "@/utils/generateQuestions";
-import { generateExample } from "@/utils/generateExample";
+} from "@/lib/generateQuestions";
+import { fetchExample } from "@/lib/generateExample";
 import QuizSection from "../QuizSection";
 import styles from "./Home.module.css";
 
@@ -19,7 +20,7 @@ export default function Home() {
 
   const handlePickTense = async (tense) => {
     setSelectedTense(tense);
-    const verbs = getAvailableVerbs(tense);
+    const verbs = await getAvailableVerbs(tense);
     setAvailableVerbs(verbs);
 
     // Select first 2 unmastered verbs by default
@@ -39,11 +40,11 @@ export default function Home() {
 
     setIsLoading(true);
     try {
-      const qs = generateQuestionsForTense(selectedTense, selectedVerbs);
+      const qs = await generateQuestionsForTense(selectedTense, selectedVerbs);
 
       const questionsWithExamples = await Promise.all(
         qs.map(async (question) => {
-          const exampleData = await generateExample({
+          const exampleData = await fetchExample({
             verb: question.verb,
             person: question.person,
             tense: question.tense,
@@ -63,10 +64,10 @@ export default function Home() {
   const handleAutoSelect = async () => {
     setIsLoading(true);
     try {
-      const qs = generateQuestionsForTense(selectedTense);
+      const qs = await generateQuestionsForTense(selectedTense);
       const questionsWithExamples = await Promise.all(
         qs.map(async (question) => {
-          const exampleData = await generateExample({
+          const exampleData = await fetchExample({
             verb: question.verb,
             person: question.person,
             tense: question.tense,

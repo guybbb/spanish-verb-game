@@ -1,6 +1,6 @@
-import { verbos } from "verbos";
+import { verbos, Indicativo, Forms } from "verbos";
 
-const personLabels = {
+const personLabels: Record<Person, string> = {
   yo: "yo",
   tu: "tú",
   ud: "usted",
@@ -9,8 +9,7 @@ const personLabels = {
   uds: "ustedes",
 };
 
-type Person = keyof typeof personLabels;
-
+type Person = keyof Forms;
 type PersonCounts = Record<Person, number>;
 
 interface TenseProgress {
@@ -25,23 +24,9 @@ interface VerbProgress {
 type Progress = Record<string, VerbProgress>;
 
 /**
- * Load progress from local storage.
- */
-export function loadProgress() {
-  return JSON.parse(localStorage.getItem("verbProgress")) || {};
-}
-
-/**
- * Save progress to local storage.
- */
-function saveProgress(progress) {
-  localStorage.setItem("verbProgress", JSON.stringify(progress));
-}
-
-/**
  * Checks if a verb is mastered for the given tense.
  */
-function isVerbMastered(progress: Progress, verb, tense) {
+function isVerbMastered(progress: Progress, verb: string, tense: keyof Indicativo<Forms>) {
   if (!progress[verb] || !progress[verb][tense]) return false;
 
   const attempts = progress[verb][tense].attempts;
@@ -62,8 +47,8 @@ function isVerbMastered(progress: Progress, verb, tense) {
   return totalAttempts >= 10 && totalSuccesses / totalAttempts >= 0.8;
 }
 
-export function getAvailableVerbs(selectedTense) {
-  const progress = loadProgress();
+export async function getAvailableVerbs(selectedTense: keyof Indicativo<Forms>) {
+  const progress = await loadProgressWithSync();
   return verbos()
     .slice(0, 10) // Take the first 10 verbs from the ordered list
     .map(verbData => ({
@@ -75,8 +60,8 @@ export function getAvailableVerbs(selectedTense) {
 /**
  * Returns exactly 2 verbs that are NOT mastered in the selected tense.
  */
-function getTopVerbs(selectedTense) {
-  const progress = loadProgress();
+async function getTopVerbs(selectedTense: keyof Indicativo<Forms>) {
+  const progress = await loadProgressWithSync();
 
   // Get verbs in order of importance and filter out mastered ones
   const remainingVerbs = verbos()
@@ -92,15 +77,20 @@ function getTopVerbs(selectedTense) {
 /**
  * Generate quiz questions, excluding mastered verbs.
  */
-export function generateQuestionsForTense(selectedTense, selectedVerbs = null) {
-  // If no verbs provided, use getTopVerbs for automatic selection
+export async function generateQuestionsForTense(
+  selectedTense: keyof Indicativo<Forms> | null, 
+  selectedVerbs: string[] | null = null
+) {
   const verbs = selectedVerbs 
     ? verbos()
         .filter(verbData => selectedVerbs.includes(verbData.infinitivo))
         .slice(0, 2)
-    : getTopVerbs(selectedTense);
+    : selectedTense === null 
+      ? Promise.resolve([])
+      : await getTopVerbs(selectedTense);
 
-  if (verbs.length === 0) {
+  const resolvedVerbs = await verbs;
+  if (resolvedVerbs?.length === 0) {
     return [
       {
         questionText:
@@ -109,9 +99,9 @@ export function generateQuestionsForTense(selectedTense, selectedVerbs = null) {
     ];
   }
 
-  const questions = verbs
-    .map((verbData) => {
-      if (!verbData.indicativo || !verbData.indicativo[selectedTense]) {
+  const questions = resolvedVerbs
+    .map((verbData) => {      
+      if (!verbData.indicativo || !selectedTense || !verbData.indicativo[selectedTense]) {
         return null;
       }
 
@@ -143,27 +133,45 @@ export function generateQuestionsForTense(selectedTense, selectedVerbs = null) {
   return questions;
 }
 
+export async function updateProgress(verb, tense, person, isCorrect) {
+  const userId = "user123"; // Replace with real user ID logic
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+
+  try {
+    const res = await fetch(`${baseUrl}/api/progress`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, verb, tense, person, isCorrect }),
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to update progress");
+    }
+
+    // Optionally, you can return the updated progress from the API
+    return await res.json();
+  } catch (error) {
+    console.error("Failed to store progress remotely:", error);
+    throw error;
+  }
+}
+
 /**
- * Updates progress tracking when a user answers a question.
+ * Loads progress from the remote API.
  */
-export function updateProgress(verb, tense, person, correct) {
-  const progress = loadProgress();
-  if (!progress[verb]) {
-    progress[verb] = {};
-  }
-  if (!progress[verb][tense]) {
-    progress[verb][tense] = { attempts: {}, successes: {} };
-  }
+export async function loadProgressWithSync(userId = "user123") {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || window.location.origin;
 
-  if (!progress[verb][tense].attempts[person]) {
-    progress[verb][tense].attempts[person] = 0;
-    progress[verb][tense].successes[person] = 0;
+  try {
+    const response = await fetch(`${baseUrl}/api/progress`);
+    if (response.ok) {
+      return await response.json();
+    } else {
+      throw new Error("Failed to load progress");
+    }
+  } catch (error) {
+    console.error("Failed to load remote progress:", error);
   }
-
-  progress[verb][tense].attempts[person] += 1;
-  if (correct) {
-    progress[verb][tense].successes[person] += 1;
-  }
-
-  saveProgress(progress);
+  
+  return {};
 }
