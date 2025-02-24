@@ -9,13 +9,7 @@ export default function Quiz({ question, onAnswer, current, total }) {
   const [isCorrect, setIsCorrect] = useState(false);
   
   const handleSubmit = (userAnswer) => {
-    console.log('Checking answer:', {
-      userAnswer,
-      correctAnswer: question.correctAnswer,
-      // areEqual: correct
-    });
     const correct = userAnswer.trim().toLowerCase() === question.correctAnswer.toLowerCase();
-   
     setIsCorrect(correct);
     setIsSubmitted(true);
   };
@@ -27,21 +21,17 @@ export default function Quiz({ question, onAnswer, current, total }) {
   
   return (
     <div className={styles.quizContainer}>
-      <header className={styles.header}>
-        <div className={styles.progressBar}>
-          <div className={styles.progressTrack}>
-            <div
-              className={styles.progressFill}
-              style={{ width: `${(current / total) * 100}%` }}
-            />
-          </div>
-          <span className={styles.progressText}>
-            Question {current}/{total}
-          </span>
+      <div className={styles.progressBar}>
+        <div className={styles.progressTrack}>
+          <div
+            className={styles.progressFill}
+            style={{ width: `${(current / total) * 100}%` }}
+          />
         </div>
-        <div className={styles.personaVerb}>{verb.toUpperCase()}</div>
-        <p className={styles.translation}>{translation}</p>
-      </header>
+        <span className={styles.progressText}>
+          Question {current}/{total}
+        </span>
+      </div>
 
       <main className={styles.mainContent}>
         <ExampleSection 
@@ -49,6 +39,14 @@ export default function Quiz({ question, onAnswer, current, total }) {
           question={{...question, isCorrect}}
           isSubmitted={isSubmitted}
         />
+        
+        <div className={styles.instructions}>
+          <p className={styles.translation}>{translation}</p>
+          <p className={styles.conjugationPrompt}>
+            Conjugate <strong>{verb.toUpperCase()}</strong> in {tense} for <strong>{person}</strong>
+          </p>
+        </div>
+
         <QuizForm 
           question={question}
           onSubmit={handleSubmit}
