@@ -6,23 +6,31 @@ export function ExampleSection({ exampleData, question, isSubmitted }) {
   }
 
   const { sentence, wordTranslations } = exampleData;
-  const { correctAnswer, isCorrect } = question;
+  const { verb, correctAnswer, isCorrect } = question;
 
-  const displaySentence = isSubmitted 
-    ? sentence.replace('____', `<span class="${isCorrect ? styles.correctVerb : styles.wrongVerb}">${correctAnswer}</span>`)
-    : sentence;
+  // Split the sentence at the placeholder
+  const [before, after] = sentence.split('____');
 
   return (
     <div className={styles.exampleCard}>
-      <p 
-        className={styles.cardSentence}
-        dangerouslySetInnerHTML={{ __html: displaySentence }}
-      />
+      <p className={styles.cardSentence}>
+        {before}
+        {isSubmitted ? (
+          <span className={isCorrect ? styles.correctVerb : styles.wrongVerb}>
+            {correctAnswer}
+          </span>
+        ) : (
+          <span className={styles.verbPlaceholder}>
+            ({verb})
+          </span>
+        )}
+        {after}
+      </p>
       <div className={styles.wordTranslations}>
-        {Object.entries(wordTranslations).map(([word, translation]) => (
-          <p key={word}>
+        {Object.entries(wordTranslations).map(([word, translation], index) => (
+          <span key={word} className={styles.translationPair}>
             {word} = {translation}
-          </p>
+          </span>
         ))}
       </div>
     </div>
