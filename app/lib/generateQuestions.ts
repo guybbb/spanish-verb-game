@@ -44,17 +44,23 @@ function isVerbMastered(progress: Progress, verb: string, tense: keyof Indicativ
       0
     ) || 0;
 
+    console.log(verb, tense, totalAttempts, totalSuccesses / totalAttempts)
+
   return totalAttempts >= 10 && totalSuccesses / totalAttempts >= 0.8;
 }
 
 export async function getAvailableVerbs(selectedTense: keyof Indicativo<Forms>) {
   const progress = await loadProgressWithSync();
+  console.log('progress', progress)
   return verbos()
     .slice(0, 10) // Take the first 10 verbs from the ordered list
-    .map(verbData => ({
-      infinitive: verbData.infinitivo,
-      isMastered: isVerbMastered(progress, verbData.infinitivo, selectedTense)
-    }));
+    .map(verbData => {
+      return ({
+        id: verbData.id,
+        infinitive: verbData.infinitivo,
+        isMastered: isVerbMastered(progress, verbData.infinitivo, selectedTense)
+      });
+    });
 }
 
 /**
@@ -66,8 +72,10 @@ async function getTopVerbs(selectedTense: keyof Indicativo<Forms>) {
   // Get verbs in order of importance and filter out mastered ones
   const remainingVerbs = verbos()
     .filter(
-      (verbData) =>
-        !isVerbMastered(progress, verbData.infinitivo, selectedTense)
+      (verbData) =>{
+        const isMasterd = !isVerbMastered(progress, verbData.infinitivo, selectedTense)        
+        return isMasterd
+      }
     ) // ⬅️ Ignore mastered verbs
     .slice(0, 2); // ⬅️ Pick exactly 2 verbs
 

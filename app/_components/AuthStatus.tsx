@@ -1,4 +1,5 @@
 import { auth, signIn, signOut } from "@/auth"
+import { UserCircle } from "@phosphor-icons/react/dist/ssr"
 
 export default async function AuthStatus() {
   const session = await auth()
@@ -15,15 +16,11 @@ export default async function AuthStatus() {
 
   if (!session) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 rounded-lg bg-white shadow-lg max-w-md mx-auto my-8">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800">Welcome!</h2>
-        <p className="text-gray-600 mb-6">Sign in to track your progress</p>
+      <div className="flex justify-end p-3 bg-white"> 
         <form action={handleSignInGoogle}>
           <button
             type="submit"
-            className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-300 rounded-lg 
-                     text-gray-700 font-medium shadow-sm hover:bg-gray-50 transition-colors
-                     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            className="group relative flex justify-center py-2 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-800 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors shadow-sm" 
           >            
             Sign in with Google
           </button>
@@ -33,21 +30,21 @@ export default async function AuthStatus() {
   }
 
   return (
-    <div className="flex items-center justify-between p-4 bg-white shadow-sm">
-      <p className="text-gray-700">
-        Signed in as{" "}
-        <span className="font-medium text-gray-900">{session.user?.email}</span>
-      </p>
-      <form action={handleSignOut}>
-        <button
-          type="submit"
-          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border 
-                   border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none 
-                   focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-        >
-          Sign out
-        </button>
-      </form>
+    <div className="flex justify-end items-center p-3 bg-white"> 
+      <div className="flex items-center gap-3"> 
+        <span className="text-sm text-gray-800 font-medium"> 
+          {session.user?.name || session.user?.email}
+        </span>
+        <UserCircle className="w-6 h-6 text-gray-700" weight="thin" /> 
+        <form action={handleSignOut} className="ml-1"> 
+          <button
+            type="submit"
+            className="text-sm text-red-600 hover:text-gray-800 font-normal" 
+          >
+            Sign out
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

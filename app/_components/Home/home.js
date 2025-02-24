@@ -18,18 +18,29 @@ export default function Home() {
   const [selectedVerbs, setSelectedVerbs] = useState([]);
   const [showVerbSelector, setShowVerbSelector] = useState(false);
 
-  const handlePickTense = async (tense) => {
+  const handlePickTense = (tense) => {
     setSelectedTense(tense);
-    const verbs = await getAvailableVerbs(tense);
-    setAvailableVerbs(verbs);
-
-    // Select first 2 unmastered verbs by default
-    const firstTwoUnmastered = verbs
-      .filter((v) => !v.isMastered)
-      .slice(0, 2)
-      .map((v) => v.infinitive);
-
-    setSelectedVerbs(firstTwoUnmastered);
+    setIsLoading(true);
+    
+    // Non-blocking fetch of verbs
+    getAvailableVerbs(tense)
+      .then(verbs => {
+        setAvailableVerbs(verbs);
+        
+        // Select first 2 unmastered verbs by default
+        const firstTwoUnmastered = verbs
+          .filter((v) => !v.isMastered)
+          .slice(0, 2)
+          .map((v) => v.infinitive);
+    
+        setSelectedVerbs(firstTwoUnmastered);
+      })
+      .catch(error => {
+        console.error("Failed to fetch verbs:", error);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   };
 
   const handleStartLesson = async () => {
@@ -100,7 +111,7 @@ export default function Home() {
   if (isLoading) {
     return (
       <main className={styles.container}>
-        <h2>Preparing your lesson...</h2>
+        <h2>Loading...</h2>
       </main>
     );
   }
@@ -144,9 +155,9 @@ export default function Home() {
         {showVerbSelector && (
           <>
             <div className={styles.verbGrid}>
-              {availableVerbs.map(({ infinitive, isMastered }) => (
+              {availableVerbs.map(({ id, infinitive, isMastered }) => (
                 <button
-                  key={infinitive}
+                  key={id}
                   className={`${styles.verbButton} 
         ${selectedVerbs.includes(infinitive) ? styles.selected : ""} 
         ${isMastered ? styles.mastered : ""}`}
@@ -196,8 +207,9 @@ export default function Home() {
         {tenses.map((tense) => (
           <button
             key={tense}
-            className={styles.tenseButton}
+            className={`${styles.tenseButton} ${isLoading ? styles.loading : ''}`}
             onClick={() => handlePickTense(tense)}
+            disabled={isLoading}
           >
             {tense.toUpperCase()}
           </button>
