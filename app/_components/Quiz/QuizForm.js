@@ -1,22 +1,44 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styles from "./Quiz.module.css";
 
 export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
   const [userAnswer, setUserAnswer] = useState("");
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  // Handle keyboard visibility
+  useEffect(() => {
+    const handleResize = () => {
+      // Detect if keyboard is likely visible (window height significantly reduced)
+      const isKeyboardOpen = window.innerHeight < window.outerHeight * 0.75;
+      setIsKeyboardVisible(isKeyboardOpen);
+      
+      // Scroll to input when keyboard opens
+      if (isKeyboardOpen) {
+        setTimeout(() => {
+          const inputElement = document.querySelector(`.${styles.input}`);
+          if (inputElement) {
+            inputElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 300);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleSubmit = () => {    
     onSubmit(userAnswer);
-    // Don't clear input immediately so user can see what they typed
   };
 
   const handleNext = () => {
     onNext();
-    setUserAnswer(""); // Clear input when moving to next question
+    setUserAnswer(""); 
   };
 
   return (
-    <section className={styles.answerSection}>
+    <section className={`${styles.answerSection} ${isKeyboardVisible ? styles.keyboardVisible : ''}`}>
       <form
         onSubmit={(e) => {
           e.preventDefault();

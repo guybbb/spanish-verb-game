@@ -34,17 +34,11 @@ export default function Quiz({ question, onAnswer, current, total }) {
       </div>
 
       <main className={styles.mainContent}>
-        <div className={styles.instructions}>
-          <p className={styles.translation}>{translation}</p>
-          <p className={styles.conjugationPrompt}>
-            Conjugate <strong>{verb.toUpperCase()}</strong> in {tense} for <strong>{person}</strong>
-          </p>
-        </div>
-
         <ExampleSection 
           exampleData={exampleData} 
           question={{...question, isCorrect}}
           isSubmitted={isSubmitted}
+          translation={translation}
         />
 
         <QuizForm 
@@ -54,8 +48,6 @@ export default function Quiz({ question, onAnswer, current, total }) {
           isSubmitted={isSubmitted}
           isCorrect={isCorrect}
         />
-        
-        
       </main>
     </div>
   );
