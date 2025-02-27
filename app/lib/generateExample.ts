@@ -1,4 +1,4 @@
-export async function fetchExample({ verb, person, tense }) {
+export async function fetchExample({ verb, person, tense }: { verb: string, person: string, tense: string }) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
   try {
     const response = await fetch(`${baseUrl}/api/generateExample`, {

@@ -3,9 +3,32 @@ import { useState, useEffect } from "react";
 import Quiz from "./Quiz/Quiz";
 import StatsView from "./StatsView";
 import { updateProgress, loadProgressWithSync } from "@/lib/generateQuestions";
+import styles from "./quizSection.module.css";
+import { ExampleData } from "./Quiz/ExampleSection";
+
+interface Question {
+  verb: string;
+  person: string;
+  tense: string;
+  correctAnswer: string;
+  translation?: string;
+  exampleData: ExampleData; // Changed from optional to required to match Quiz.Question
+}
+
+interface QuizSectionProps {
+  title: string;
+  questions: Question[];
+  onChangeTense: () => void;
+}
+
+interface Mistake {
+  verb: string;
+  person: string;
+  correctAnswer: string;
+}
 
 // Fisher-Yates shuffle algorithm
-function shuffleArray(array) {
+function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -14,13 +37,13 @@ function shuffleArray(array) {
   return shuffled;
 }
 
-export default function QuizSection({ title, questions, onChangeTense }) {
+export default function QuizSection({ title, questions, onChangeTense }: QuizSectionProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState({ correct: 0, total: 0 });
-  const [mistakes, setMistakes] = useState([]);
-  const [progress, setProgress] = useState({});
+  const [mistakes, setMistakes] = useState<Mistake[]>([]);
+  const [progress, setProgress] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
-  const [shuffledQuestions, setShuffledQuestions] = useState([]);
+  const [shuffledQuestions, setShuffledQuestions] = useState<Question[]>([]);
 
   useEffect(() => {
     // Shuffle questions when they are first received
@@ -29,13 +52,13 @@ export default function QuizSection({ title, questions, onChangeTense }) {
     // Load progress data
     async function fetchProgress() {
       const loadedProgress = await loadProgressWithSync();
-      setProgress(loadedProgress);
+      setProgress(loadedProgress || {});
       setIsLoading(false);
     }
     fetchProgress();
   }, [questions]);
 
-  const handleAnswer = async (isCorrect) => {
+  const handleAnswer = async (isCorrect: boolean) => {
     const currentQuestion = shuffledQuestions[currentIndex];
     
     // Update UI immediately
@@ -88,4 +111,4 @@ export default function QuizSection({ title, questions, onChangeTense }) {
       total={shuffledQuestions.length}
     />
   );
-}
+} 

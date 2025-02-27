@@ -7,15 +7,48 @@ import {
 import { fetchExample } from "@/lib/generateExample";
 import QuizSection from "../QuizSection";
 import styles from "./Home.module.css";
+import { ExampleData } from "../Quiz/ExampleSection";
 
-const tenses = ["presente", "preterito", "imperfecto", "futuro"];
+// Import the Indicativo and Forms types from the verbos package
+import type { Indicativo, Forms } from "verbos";
+
+// Define the valid tense types based on the Indicativo type
+type TenseName = keyof Indicativo<Forms>;
+
+const tenses: TenseName[] = ["presente", "preterito", "imperfecto", "futuro"] as TenseName[];
+
+interface Verb {
+  id: string;
+  infinitive: string;
+  isMastered: boolean;
+}
+
+// Define stronger types for question objects
+interface Question {
+  verb: string;
+  person: string;
+  tense: string;
+  correctAnswer: string;
+  exampleData: ExampleData;
+  translation?: string;
+  questionText?: string;
+}
+
+interface ApiQuestion {
+  verb: string;
+  person: string;
+  tense: TenseName;
+  correctAnswer: string;
+  translation?: string;
+  questionText?: string;
+}
 
 export default function Home() {
-  const [selectedTense, setSelectedTense] = useState(null);
-  const [questions, setQuestions] = useState([]);
+  const [selectedTense, setSelectedTense] = useState<TenseName | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [availableVerbs, setAvailableVerbs] = useState([]);
-  const [selectedVerbs, setSelectedVerbs] = useState([]);
+  const [availableVerbs, setAvailableVerbs] = useState<Verb[]>([]);
+  const [selectedVerbs, setSelectedVerbs] = useState<string[]>([]);
   const [showVerbSelector, setShowVerbSelector] = useState(false);
   const [maxSelectableVerbs, setMaxSelectableVerbs] = useState(2);
 
@@ -30,7 +63,7 @@ export default function Home() {
     setMaxSelectableVerbs(unmasteredCount >= 2 ? 2 : Math.max(1, unmasteredCount));
   }, [unmasteredVerbs.length]);
 
-  const handlePickTense = (tense) => {
+  const handlePickTense = (tense: TenseName) => {
     setSelectedTense(tense);
     setIsLoading(true);
     
@@ -64,9 +97,20 @@ export default function Home() {
     setIsLoading(true);
     try {
       const qs = await generateQuestionsForTense(selectedTense, selectedVerbs);
-
+      
+      // Check if we got a congratulations message or regular questions
+      if (qs.length === 1 && 'questionText' in qs[0] && !('verb' in qs[0])) {
+        // Handle congratulation case
+        alert(qs[0].questionText);
+        setQuestions([]);
+        return;
+      }
+      
+      // We have regular questions - now fetch examples
       const questionsWithExamples = await Promise.all(
-        qs.map(async (question) => {
+        qs.map(async (q) => {
+          // We know these are StdQuestions from our check above
+          const question = q as Question;
           const exampleData = await fetchExample({
             verb: question.verb,
             person: question.person,
@@ -75,7 +119,7 @@ export default function Home() {
           return { ...question, exampleData };
         })
       );
-
+      
       setQuestions(questionsWithExamples);
     } catch (error) {
       console.error("Failed to generate lesson:", error);
@@ -88,16 +132,28 @@ export default function Home() {
     setIsLoading(true);
     try {
       const qs = await generateQuestionsForTense(selectedTense);
+      
+      // Type guard for empty or invalid results
+      if (qs.length === 0 || 'questionText' in qs[0] && !('verb' in qs[0])) {
+        setQuestions([]);
+        setIsLoading(false);
+        return;
+      }
+
+      // We can now safely treat qs as ApiQuestion[]
+      const apiQuestions = qs as ApiQuestion[];
+      
       const questionsWithExamples = await Promise.all(
-        qs.map(async (question) => {
+        apiQuestions.map(async (question) => {
           const exampleData = await fetchExample({
             verb: question.verb,
             person: question.person,
             tense: question.tense,
           });
-          return { ...question, exampleData };
+          return { ...question, exampleData } as Question;
         })
       );
+      
       setQuestions(questionsWithExamples);
     } catch (error) {
       console.error("Failed to generate lesson:", error);
@@ -106,7 +162,7 @@ export default function Home() {
     }
   };
 
-  const toggleVerbSelection = (verb, isMastered) => {
+  const toggleVerbSelection = (verb: string, isMastered: boolean) => {
     // Allow selecting any verb, including mastered ones
     setSelectedVerbs((prev) => {
       if (prev.includes(verb)) {
@@ -130,7 +186,7 @@ export default function Home() {
   if (questions.length > 0) {
     return (
       <QuizSection
-        title={selectedTense}
+        title={selectedTense!}
         questions={questions}
         onChangeTense={() => {
           setSelectedTense(null);
@@ -148,7 +204,7 @@ export default function Home() {
         <main className={styles.container}>
           <h2 className={styles.title}>Choose Your Practice Mode</h2>
           <div className={styles.allMasteredMessage}>
-            <p>Congratulations! You've mastered all available verbs in this tense.</p>
+            <p>Congratulations! You have mastered all available verbs in this tense.</p>
             <p>You can still review the mastered verbs or try another tense.</p>
           </div>
           <div className={styles.verbGrid}>
@@ -256,18 +312,18 @@ export default function Home() {
 
   return (
     <main className={styles.container}>
-      <h1 className={styles.title}>Spanish Verb Conjugation</h1>
-      <div className={styles.grid}>
+      <h2 className={styles.title}>Choose a Tense to Practice</h2>
+      <div className={styles.tenseGrid}>
         {tenses.map((tense) => (
           <button
             key={tense}
-            className={styles.tenseButton}
+            className={`${styles.tenseButton} ${styles[tense]}`}
             onClick={() => handlePickTense(tense)}
           >
-            {tense.charAt(0).toUpperCase() + tense.slice(1)}
+            {tense}
           </button>
         ))}
       </div>
     </main>
   );
-}
+} 

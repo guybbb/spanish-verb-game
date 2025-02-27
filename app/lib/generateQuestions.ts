@@ -1,14 +1,6 @@
 import { verbos, Indicativo, Forms } from "verbos";
 
-const personLabels: Record<Person, string> = {
-  yo: "yo",
-  tu: "tú",
-  ud: "usted",
-  nosotros: "nosotros",
-  vosotros: "vosotros",
-  uds: "ustedes",
-};
-
+// Properly define all types
 type Person = keyof Forms;
 type PersonCounts = Record<Person, number>;
 
@@ -22,6 +14,15 @@ interface VerbProgress {
 }
 
 type Progress = Record<string, VerbProgress>;
+
+const personLabels: Record<Person, string> = {
+  yo: "yo",
+  tu: "tú",
+  ud: "usted",
+  nosotros: "nosotros",
+  vosotros: "vosotros",
+  uds: "ustedes",
+};
 
 /**
  * Checks if a verb is mastered for the given tense.
@@ -44,18 +45,25 @@ function isVerbMastered(progress: Progress, verb: string, tense: keyof Indicativ
       0
     ) || 0;
 
-    console.log(verb, tense, totalAttempts, totalSuccesses / totalAttempts)
+  console.log(verb, tense, totalAttempts, totalSuccesses / totalAttempts)
 
   return totalAttempts >= 10 && totalSuccesses / totalAttempts >= 0.8;
 }
 
-export async function getAvailableVerbs(selectedTense: keyof Indicativo<Forms>) {
+// Define an interface for verb objects returned by getAvailableVerbs
+interface VerbItem {
+  id: string;
+  infinitive: string;
+  isMastered: boolean;
+}
+
+export async function getAvailableVerbs(selectedTense: keyof Indicativo<Forms>): Promise<VerbItem[]> {
   const progress = await loadProgressWithSync();
   const allVerbs = verbos().slice(0, 24); // Get a larger pool to work with
   
   // Separate verbs into mastered and unmastered
-  const masteredVerbs = [];
-  const unmasteredVerbs = [];
+  const masteredVerbs: VerbItem[] = [];
+  const unmasteredVerbs: VerbItem[] = [];
   
   for (const verbData of allVerbs) {
     if (isVerbMastered(progress, verbData.infinitivo, selectedTense)) {
@@ -90,14 +98,40 @@ async function getTopVerbs(selectedTense: keyof Indicativo<Forms>) {
   // Get verbs in order of importance and filter out mastered ones
   const remainingVerbs = verbos()
     .filter(
-      (verbData) =>{
-        const isMasterd = !isVerbMastered(progress, verbData.infinitivo, selectedTense)        
-        return isMasterd
+      (verbData) => {
+        const isMastered = !isVerbMastered(progress, verbData.infinitivo, selectedTense)        
+        return isMastered
       }
     ) // ⬅️ Ignore mastered verbs
     .slice(0, 2); // ⬅️ Pick exactly 2 verbs
 
   return remainingVerbs;
+}
+
+// Define standard Question interface
+export interface StdQuestion {
+  verb: string;
+  person: string;
+  tense: keyof Indicativo<Forms>;
+  correctAnswer: string;
+  questionText: string;
+  translation: string;
+}
+
+// Define the interface for the congratulations message
+export interface CongratulationsMsg {
+  questionText: string;
+}
+
+// Type guard to check if an object is a StdQuestion
+function isStdQuestion(obj: any): obj is StdQuestion {
+  return obj && 
+         typeof obj.verb === 'string' && 
+         typeof obj.person === 'string' && 
+         typeof obj.tense === 'string' && 
+         typeof obj.correctAnswer === 'string' && 
+         typeof obj.questionText === 'string' &&
+         typeof obj.translation === 'string';
 }
 
 /**
@@ -106,39 +140,44 @@ async function getTopVerbs(selectedTense: keyof Indicativo<Forms>) {
 export async function generateQuestionsForTense(
   selectedTense: keyof Indicativo<Forms> | null, 
   selectedVerbs: string[] | null = null
-) {
+): Promise<(StdQuestion | CongratulationsMsg)[]> {
   const verbs = selectedVerbs 
     ? verbos()
         .filter(verbData => selectedVerbs.includes(verbData.infinitivo))
         .slice(0, 2)
     : selectedTense === null 
-      ? Promise.resolve([])
+      ? []
       : await getTopVerbs(selectedTense);
 
-  const resolvedVerbs = await verbs;
-  if (resolvedVerbs?.length === 0) {
+  if (!verbs || verbs.length === 0) {
     return [
       {
-        questionText:
-          "¡Felicidades! Has dominado todos los verbos en este tiempo.",
-      },
+        questionText: "¡Felicidades! Has dominado todos los verbos en este tiempo."
+      }
     ];
   }
 
-  const questions = resolvedVerbs
-    .map((verbData) => {      
-      if (!verbData.indicativo || !selectedTense || !verbData.indicativo[selectedTense]) {
-        return null;
-      }
+  const questionsArray: (StdQuestion | null)[] = [];
 
-      const tenseData = verbData.indicativo[selectedTense];
-      const persons = Object.keys(tenseData);
+  for (const verbData of verbs) {
+    if (!verbData.indicativo || !selectedTense || !verbData.indicativo[selectedTense]) {
+      continue;
+    }
 
-      return persons
-      .filter(person => {
-        return tenseData[person]
-      })
-      .map((person) => {
+    const tenseData = verbData.indicativo[selectedTense];
+    // Using a properly typed approach without `as`
+    const persons: Person[] = [];
+    
+    // Safely cast Object.keys to Person[] with a check
+    // Define a type-safe array of valid person keys
+    const validPersons: Person[] = ['yo', 'tu', 'ud', 'nosotros', 'vosotros', 'uds'];
+    
+    // Filter keys that are valid persons
+    persons.push(...Object.keys(tenseData)
+      .filter((key): key is Person => validPersons.includes(key as Person)));
+
+    for (const person of persons) {
+      if (tenseData[person]) {
         const correctAnswer = tenseData[person];
         const questionText = `¿Cuál es la forma de "${
           personLabels[person] || person
@@ -147,23 +186,29 @@ export async function generateQuestionsForTense(
           personLabels[person] || person
         }" in the "${selectedTense}" tense.`;
 
-        return {
+        questionsArray.push({
           verb: verbData.infinitivo,
           tense: selectedTense,
           person: personLabels[person],
           questionText,
           translation,
           correctAnswer,
-        };
-      });
-    })
-    .flat()
-    .filter((q) => q !== null);
+        });
+      }
+    }
+  }
 
-  return questions;
+  // Filter out nulls and type the final result properly
+  return questionsArray.filter((q): q is StdQuestion => q !== null);
 }
 
-export async function updateProgress(verb, tense, person, isCorrect) {
+// Type for the update progress parameters
+export async function updateProgress(
+  verb: string, 
+  tense: string, 
+  person: string, 
+  isCorrect: boolean
+): Promise<any> {
   const userId = "user123"; // Replace with real user ID logic
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
 
@@ -189,8 +234,8 @@ export async function updateProgress(verb, tense, person, isCorrect) {
 /**
  * Loads progress from the remote API.
  */
-export async function loadProgressWithSync(userId = "user123") {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || window.location.origin;
+export async function loadProgressWithSync(userId: string = "user123"): Promise<Progress> {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : '');
 
   try {
     const response = await fetch(`${baseUrl}/api/progress`);

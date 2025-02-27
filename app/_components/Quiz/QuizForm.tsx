@@ -1,8 +1,17 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import styles from "./Quiz.module.css";
+import { QuizQuestion } from "./ExampleSection";
 
-export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
+interface QuizFormProps {
+  question: QuizQuestion;
+  onSubmit: (userAnswer: string) => void;
+  onNext: () => void;
+  isSubmitted: boolean;
+  isCorrect: boolean;
+}
+
+export function QuizForm({ question, onSubmit, onNext, isSubmitted, isCorrect }: QuizFormProps) {
   const [userAnswer, setUserAnswer] = useState("");
 
   // Handle form submission
@@ -18,7 +27,6 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
   return (
     <section className={styles.answerSection}>
       <form
-        // ref={formRef}
         onSubmit={(e) => {
           e.preventDefault();
           if (!isSubmitted && userAnswer.trim()) {
@@ -29,12 +37,10 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
         }}
       >
         <input
-          // ref={inputRef}
           type="text"
           className={styles.input}
           value={userAnswer}
           onChange={(e) => setUserAnswer(e.target.value)}
-          // onFocus={handleFocus}
           placeholder="Type your answer here"
           disabled={isSubmitted}
           autoComplete="off"      
@@ -42,7 +48,6 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
         />
         <div className={styles.buttonContainer}>
           <button
-            // ref={buttonRef}
             className={`${styles.button} ${
               !isSubmitted
                 ? styles.buttonNeutral
@@ -59,4 +64,4 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
       </form>
     </section>
   );
-}
+} 

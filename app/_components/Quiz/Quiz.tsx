@@ -1,14 +1,24 @@
-import { ExampleSection } from './ExampleSection';
+import { ExampleSection, QuizQuestion, ExampleData } from './ExampleSection';
 import { QuizForm } from './QuizForm';
 import { useState } from 'react';
 import styles from './Quiz.module.css';
 
-export default function Quiz({ question, onAnswer, current, total }) {
+// Use the QuizQuestion interface from ExampleSection
+export type Question = QuizQuestion;
+
+interface QuizProps {
+  question: Question;
+  onAnswer: (isCorrect: boolean) => void;
+  current: number;
+  total: number;
+}
+
+export default function Quiz({ question, onAnswer, current, total }: QuizProps) {
   const { verb, person, tense, translation, exampleData } = question;
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   
-  const handleSubmit = (userAnswer) => {
+  const handleSubmit = (userAnswer: string) => {
     const correct = userAnswer.trim().toLowerCase() === question.correctAnswer.toLowerCase();
     setIsCorrect(correct);
     setIsSubmitted(true);
@@ -41,7 +51,6 @@ export default function Quiz({ question, onAnswer, current, total }) {
           translation={translation}
         />
 
-
         <QuizForm 
           question={question}
           onSubmit={handleSubmit}
@@ -52,4 +61,4 @@ export default function Quiz({ question, onAnswer, current, total }) {
       </div>
     </div>
   );
-}
+} 

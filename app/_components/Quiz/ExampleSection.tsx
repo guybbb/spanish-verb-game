@@ -1,8 +1,38 @@
 "use client";
 import { useState, useEffect } from 'react';
-import styles from './Quiz.module.css'
+import styles from './Quiz.module.css';
 
-export function ExampleSection({ exampleData, question, isSubmitted, translation }) {
+// Export these interfaces so they can be shared
+export interface WordTranslations {
+  [word: string]: string;
+}
+
+export interface ExampleData {
+  sentence: string;
+  wordTranslations: WordTranslations;
+}
+
+export interface QuizQuestion {
+  verb: string;
+  person: string;
+  tense: string;
+  correctAnswer: string;
+  translation?: string;
+  exampleData: ExampleData;
+}
+
+interface ExampleQuestionProps extends QuizQuestion {
+  isCorrect: boolean;
+}
+
+interface ExampleSectionProps {
+  exampleData: ExampleData;
+  question: ExampleQuestionProps;
+  isSubmitted: boolean;
+  translation?: string;
+}
+
+export function ExampleSection({ exampleData, question, isSubmitted, translation }: ExampleSectionProps) {
   const { sentence, wordTranslations } = exampleData;
   const { verb, person, tense, correctAnswer, isCorrect } = question;
 
@@ -42,4 +72,4 @@ export function ExampleSection({ exampleData, question, isSubmitted, translation
       </div>
     </div>
   );
-}
+} 

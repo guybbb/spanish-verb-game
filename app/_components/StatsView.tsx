@@ -2,23 +2,66 @@
 import { useEffect, useState } from "react";
 import styles from "./StatsView.module.css";
 import { loadProgressWithSync } from "@/lib/generateQuestions";
+import { ReactNode } from 'react';
 
-function getMasteryColor(accuracy) {
+interface Mistake {
+  verb: string;
+  person: string;
+  correctAnswer: string;
+}
+
+interface Stats {
+  mistakes: Mistake[];
+  totalQuestions: number;
+  tense: string;
+}
+
+interface StatsViewProps {
+  stats: Stats;
+  onRestart: () => void;
+  onChangeTense: () => void;
+}
+
+interface TenseAccuracy {
+  tense: string;
+  accuracy: number;
+}
+
+interface MasteryLevel {
+  verb: string;
+  overallAccuracy: number;
+  tenseAccuracies: TenseAccuracy[];
+}
+
+interface TenseData {
+  attempts: Record<string, number>;
+  successes: Record<string, number>;
+}
+
+interface VerbData {
+  [tense: string]: TenseData;
+}
+
+interface ProgressData {
+  [verb: string]: VerbData;
+}
+
+function getMasteryColor(accuracy: number): string {
   if (accuracy >= 80) return styles.masteryHigh;
   if (accuracy >= 70) return styles.masteryMedium;
   return '';
 }
 
-export default function StatsView({ stats, onRestart, onChangeTense }) {
+export default function StatsView({ stats, onRestart, onChangeTense }: StatsViewProps) {
   const { mistakes = [], totalQuestions = 0, tense = '' } = stats || {};
-  const [masteryLevels, setMasteryLevels] = useState([]);
+  const [masteryLevels, setMasteryLevels] = useState<MasteryLevel[]>([]);
   const [isLoadingMastery, setIsLoadingMastery] = useState(true);
 
   const calculateMastery = async () => {
     setIsLoadingMastery(true);
 
     try {
-      const progress = await loadProgressWithSync();
+      const progress = await loadProgressWithSync() as ProgressData | null;
       if (!progress) {
         setMasteryLevels([]);
         return;
@@ -30,8 +73,8 @@ export default function StatsView({ stats, onRestart, onChangeTense }) {
           let totalAttempts = 0;
           let totalSuccesses = 0;
           Object.values(verbData).forEach(tenseData => {
-            const tenseAttempts = Object.values(tenseData.attempts || {}).reduce((a, b) => a + b, 0);
-            const tenseSuccesses = Object.values(tenseData.successes || {}).reduce((a, b) => a + b, 0);
+            const tenseAttempts = Object.values(tenseData.attempts || {}).reduce((a: number, b: number) => a + b, 0);
+            const tenseSuccesses = Object.values(tenseData.successes || {}).reduce((a: number, b: number) => a + b, 0);
             totalAttempts += tenseAttempts;
             totalSuccesses += tenseSuccesses;
           });
@@ -41,8 +84,8 @@ export default function StatsView({ stats, onRestart, onChangeTense }) {
 
           // Calculate accuracy for each tense
           const tenseAccuracies = Object.entries(verbData).map(([tenseName, tenseData]) => {
-            const attempts = Object.values(tenseData.attempts || {}).reduce((a, b) => a + b, 0);
-            const successes = Object.values(tenseData.successes || {}).reduce((a, b) => a + b, 0);
+            const attempts = Object.values(tenseData.attempts || {}).reduce((a: number, b: number) => a + b, 0);
+            const successes = Object.values(tenseData.successes || {}).reduce((a: number, b: number) => a + b, 0);
             return {
               tense: tenseName,
               accuracy: attempts > 0 ? Math.round((successes / attempts) * 100) : 0
@@ -115,14 +158,17 @@ export default function StatsView({ stats, onRestart, onChangeTense }) {
                   <span className={getMasteryColor(overallAccuracy)}>
                     ({overallAccuracy}%)
                   </span> - {' '}
-                  {tenseAccuracies.map(({ tense: tenseName, accuracy }) => (
-                    <span 
-                      key={tenseName} 
-                      className={`${styles.tenseAccuracy} ${getMasteryColor(accuracy)}`}
-                    >
-                      {tenseName} ({accuracy}%)
-                    </span>
-                  )).reduce((prev, curr) => [prev, ' | ', curr])}
+                  {tenseAccuracies.map(({ tense: tenseName, accuracy }, index) => (
+                    <>
+                      {index > 0 && ' | '}
+                      <span 
+                        key={tenseName} 
+                        className={`${styles.tenseAccuracy} ${getMasteryColor(accuracy)}`}
+                      >
+                        {tenseName} ({accuracy}%)
+                      </span>
+                    </>
+                  ))}
                 </li>
               ))}
             </ul>
@@ -148,4 +194,4 @@ export default function StatsView({ stats, onRestart, onChangeTense }) {
       </div>
     </div>
   );
-}
+} 
