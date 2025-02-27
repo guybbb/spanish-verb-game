@@ -1,28 +1,8 @@
 "use client";
 import { useState, useEffect } from 'react';
 import styles from './Quiz.module.css'
-import { useKeyboard } from './KeyboardContext';
 
 export function ExampleSection({ exampleData, question, isSubmitted, translation }) {
-  const [isCompact, setIsCompact] = useState(false);
-  const { isKeyboardVisible, inputFocused } = useKeyboard();
-  
-  useEffect(() => {
-    if (inputFocused) {
-      setIsCompact(true);
-    }
-  }, [inputFocused]);
-  
-  useEffect(() => {
-    if (!isKeyboardVisible) {
-      setIsCompact(false);
-    }
-  }, [isKeyboardVisible]);
-
-  if (!exampleData) {
-    return null;
-  }
-
   const { sentence, wordTranslations } = exampleData;
   const { verb, person, tense, correctAnswer, isCorrect } = question;
 
@@ -30,9 +10,13 @@ export function ExampleSection({ exampleData, question, isSubmitted, translation
   const [before, after] = sentence.split('____');
 
   return (
-    <div className={`${styles.exampleCard} ${isCompact ? styles.compactCard : ''}`}>
+    <div className={styles.exampleCard}>
       <h2 className={styles.questionTitle}>
-        Conjugate <strong>{verb}</strong> for <strong>{person}</strong> in <strong>{tense}</strong> tense
+        <span className={styles.questionInstruction}>What is</span>
+        <span className={styles.questionEmphasis}>{verb}</span>
+        <span className={styles.questionInstruction}>for</span>
+        <span className={styles.questionEmphasis}>{person}</span>
+        <span className={styles.questionInstruction}>in {tense}?</span>
       </h2>
       <div className={styles.exampleSection}>
         <p className={styles.cardSentence}>
@@ -43,12 +27,12 @@ export function ExampleSection({ exampleData, question, isSubmitted, translation
             </span>
           ) : (
             <span className={styles.verbPlaceholder}>
-              ({verb})
+              _____
             </span>
           )}
           {after}
         </p>
-        <div className={`${styles.wordTranslations} ${isCompact ? styles.compactTranslations : ''}`}>
+        <div className={styles.wordTranslations}>
           {Object.entries(wordTranslations).map(([word, translation]) => (
             <span key={word} className={styles.translationPair}>
               {word} = {translation}

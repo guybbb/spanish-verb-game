@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   generateQuestionsForTense,
   getAvailableVerbs,
@@ -17,23 +17,35 @@ export default function Home() {
   const [availableVerbs, setAvailableVerbs] = useState([]);
   const [selectedVerbs, setSelectedVerbs] = useState([]);
   const [showVerbSelector, setShowVerbSelector] = useState(false);
+  const [maxSelectableVerbs, setMaxSelectableVerbs] = useState(2);
+
+  // Calculate counts
+  const unmasteredVerbs = availableVerbs.filter(v => !v.isMastered);
+  const masteredVerbs = availableVerbs.filter(v => v.isMastered);
+  
+  // Adjust max selectable verbs based on unmastered count
+  useEffect(() => {
+    // If few unmastered verbs available, lower the required selection count
+    const unmasteredCount = unmasteredVerbs.length;
+    setMaxSelectableVerbs(unmasteredCount >= 2 ? 2 : Math.max(1, unmasteredCount));
+  }, [unmasteredVerbs.length]);
 
   const handlePickTense = (tense) => {
     setSelectedTense(tense);
     setIsLoading(true);
     
-    // Non-blocking fetch of verbs
     getAvailableVerbs(tense)
       .then(verbs => {
         setAvailableVerbs(verbs);
         
-        // Select first 2 unmastered verbs by default
-        const firstTwoUnmastered = verbs
-          .filter((v) => !v.isMastered)
-          .slice(0, 2)
+        // Select first N unmastered verbs by default (up to max)
+        const unmasteredVerbs = verbs.filter((v) => !v.isMastered);
+        const defaultCount = Math.min(unmasteredVerbs.length, maxSelectableVerbs);
+        const defaultSelected = unmasteredVerbs
+          .slice(0, defaultCount)
           .map((v) => v.infinitive);
     
-        setSelectedVerbs(firstTwoUnmastered);
+        setSelectedVerbs(defaultSelected);
       })
       .catch(error => {
         console.error("Failed to fetch verbs:", error);
@@ -95,13 +107,12 @@ export default function Home() {
   };
 
   const toggleVerbSelection = (verb, isMastered) => {
-    if (isMastered) return; // Don't allow selecting mastered verbs
-
+    // Allow selecting any verb, including mastered ones
     setSelectedVerbs((prev) => {
       if (prev.includes(verb)) {
         return prev.filter((v) => v !== verb);
       }
-      if (prev.length >= 2) {
+      if (prev.length >= maxSelectableVerbs) {
         return prev;
       }
       return [...prev, verb];
@@ -125,13 +136,56 @@ export default function Home() {
           setSelectedTense(null);
           setQuestions([]);
           setSelectedVerbs([]);
-          setShowVerbSelector(false);
         }}
       />
     );
   }
 
   if (selectedTense && availableVerbs.length > 0) {
+    // Special case: all verbs are mastered
+    if (unmasteredVerbs.length === 0) {
+      return (
+        <main className={styles.container}>
+          <h2 className={styles.title}>Choose Your Practice Mode</h2>
+          <div className={styles.allMasteredMessage}>
+            <p>Congratulations! You've mastered all available verbs in this tense.</p>
+            <p>You can still review the mastered verbs or try another tense.</p>
+          </div>
+          <div className={styles.verbGrid}>
+            {masteredVerbs.map(({ id, infinitive, isMastered }) => (
+              <button
+                key={id}
+                className={`${styles.verbButton} ${styles.mastered} ${selectedVerbs.includes(infinitive) ? styles.selected : ""}`}
+                onClick={() => toggleVerbSelection(infinitive, isMastered)}
+              >
+                {infinitive}
+                <span className={styles.masteredBadge}>✓</span>
+              </button>
+            ))}
+          </div>
+          <div className={styles.actions}>
+            <button
+              className={styles.startButton}
+              onClick={handleStartLesson}
+              disabled={selectedVerbs.length === 0}
+            >
+              Start Practice ({selectedVerbs.length}/{maxSelectableVerbs} verb{maxSelectableVerbs !== 1 ? 's' : ''})
+            </button>
+          </div>
+          <button
+            className={styles.backButton}
+            onClick={() => {
+              setSelectedTense(null);
+              setSelectedVerbs([]);
+              setShowVerbSelector(false);
+            }}
+          >
+            Back to Tense Selection
+          </button>
+        </main>
+      );
+    }
+
     return (
       <main className={styles.container}>
         <h2 className={styles.title}>Choose Your Practice Mode</h2>
@@ -140,7 +194,7 @@ export default function Home() {
             className={`${styles.modeButton} ${styles.autoButton}`}
             onClick={handleAutoSelect}
           >
-            Start with 2 recommended verbs
+            Start with {maxSelectableVerbs} recommended verb{maxSelectableVerbs !== 1 ? 's' : ''}
           </button>
           <div className={styles.divider}>
             <span>or</span>
@@ -153,19 +207,19 @@ export default function Home() {
           </button>
         </div>
         {showVerbSelector && (
-          <>
+          <>            
             <div className={styles.verbGrid}>
               {availableVerbs.map(({ id, infinitive, isMastered }) => (
                 <button
                   key={id}
                   className={`${styles.verbButton} 
-        ${selectedVerbs.includes(infinitive) ? styles.selected : ""} 
-        ${isMastered ? styles.mastered : ""}`}
+                    ${selectedVerbs.includes(infinitive) ? styles.selected : ""} 
+                    ${isMastered ? styles.mastered : ""}`}
                   onClick={() => toggleVerbSelection(infinitive, isMastered)}
                   disabled={
-                    isMastered ||
+                    // Remove the isMastered condition to allow selecting mastered verbs
                     (!selectedVerbs.includes(infinitive) &&
-                      selectedVerbs.length >= 2)
+                      selectedVerbs.length >= maxSelectableVerbs)
                   }
                 >
                   {infinitive}
@@ -181,7 +235,7 @@ export default function Home() {
                 onClick={handleStartLesson}
                 disabled={selectedVerbs.length === 0}
               >
-                Start Practice ({selectedVerbs.length}/2 verbs)
+                Start Practice ({selectedVerbs.length}/{maxSelectableVerbs} verb{maxSelectableVerbs !== 1 ? 's' : ''})
               </button>
             </div>
           </>
@@ -202,16 +256,15 @@ export default function Home() {
 
   return (
     <main className={styles.container}>
-      <h1 className={styles.title}>Pick a Tense for the Lesson</h1>
+      <h1 className={styles.title}>Spanish Verb Conjugation</h1>
       <div className={styles.grid}>
         {tenses.map((tense) => (
           <button
             key={tense}
-            className={`${styles.tenseButton} ${isLoading ? styles.loading : ''}`}
+            className={styles.tenseButton}
             onClick={() => handlePickTense(tense)}
-            disabled={isLoading}
           >
-            {tense.toUpperCase()}
+            {tense.charAt(0).toUpperCase() + tense.slice(1)}
           </button>
         ))}
       </div>

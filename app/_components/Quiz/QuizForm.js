@@ -1,56 +1,11 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import styles from "./Quiz.module.css";
-import { useKeyboard } from './KeyboardContext';
 
 export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
   const [userAnswer, setUserAnswer] = useState("");
-  const inputRef = useRef(null);
-  const formRef = useRef(null);
-  const { isKeyboardVisible, notifyInputFocused } = useKeyboard();
 
-  // Handle input focus
-  const handleFocus = () => {
-    // Add a small delay to ensure the keyboard has time to appear
-    setTimeout(() => {
-      // Scroll to position the input in view
-      if (inputRef.current) {
-        inputRef.current.scrollIntoView({ 
-          behavior: 'smooth', 
-          block: 'center'
-        });
-      }
-      
-      // Notify other components that input is focused
-      notifyInputFocused();
-    }, 300);
-  };
-
-  // Handle input blur (unfocus)
-  const handleBlur = () => {
-    // Scroll back to show the full question when keyboard is dismissed
-    setTimeout(() => {
-      // Only scroll if keyboard is no longer visible
-      if (!isKeyboardVisible && formRef.current) {
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth'
-        });
-      }
-    }, 300);
-  };
-
-  // Listen for keyboard visibility changes
-  useEffect(() => {
-    if (!isKeyboardVisible) {
-      // When keyboard is dismissed, scroll to show the full question
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
-    }
-  }, [isKeyboardVisible]);
-
+  // Handle form submission
   const handleSubmit = () => {    
     onSubmit(userAnswer);
   };
@@ -61,9 +16,9 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
   };
 
   return (
-    <section className={`${styles.answerSection} ${isKeyboardVisible ? styles.keyboardVisible : ''}`}>
+    <section className={styles.answerSection}>
       <form
-        ref={formRef}
+        // ref={formRef}
         onSubmit={(e) => {
           e.preventDefault();
           if (!isSubmitted && userAnswer.trim()) {
@@ -74,19 +29,20 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
         }}
       >
         <input
-          ref={inputRef}
+          // ref={inputRef}
           type="text"
           className={styles.input}
           value={userAnswer}
           onChange={(e) => setUserAnswer(e.target.value)}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
+          // onFocus={handleFocus}
           placeholder="Type your answer here"
           disabled={isSubmitted}
+          autoComplete="off"      
           autoFocus
         />
         <div className={styles.buttonContainer}>
           <button
+            // ref={buttonRef}
             className={`${styles.button} ${
               !isSubmitted
                 ? styles.buttonNeutral
@@ -95,8 +51,9 @@ export function QuizForm({ onSubmit, onNext, isSubmitted, isCorrect }) {
                 : styles.buttonWrong
             }`}
             disabled={!isSubmitted && !userAnswer.trim()}
+            type="submit"
           >
-            {!isSubmitted ? "Submit" : "Continue"}
+            {!isSubmitted ? "CHECK" : "CONTINUE"}
           </button>
         </div>
       </form>

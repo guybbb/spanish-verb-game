@@ -1,300 +1,223 @@
+/* Mobile-optimized layout with grid positioning */
 .quizContainer {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: min-content 1fr min-content;
+  grid-gap: 24px;
+  min-height: 460px;
+  height: 100vh;
+  /* overflow: hidden; */
+  background-color: #fff;
   position: relative;
-  padding-bottom: 1rem;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-@media (min-width: 768px) {
-  .quizContainer {
-    max-width: 800px;
-    padding: 2rem;
-    gap: 1.5rem;
-  }
 }
 
 .progressBar {
-  width: 100%;
-  margin-bottom: 0.5rem;
-}
-
-@media (min-width: 768px) {
-  .progressBar {
-    margin-bottom: 1rem;
-  }
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0.75rem 1rem;
+  background-color: #fff;
+  z-index: 100;
 }
 
 .progressTrack {
-  height: 6px;
-  background: #e2e8f0;
-  border-radius: 3px;
-  overflow: hidden;
+  height: 0.5rem;
+  background-color: #e5e7eb;
+  border-radius: 999px;
+  /* overflow: hidden; */
+  position: relative;
 }
 
 .progressFill {
   height: 100%;
-  background: #6366f1; /* Changed to indigo-500 for more vibrancy */
+  background-color: #58cc02;
+  border-radius: 999px;
   transition: width 0.3s ease;
 }
 
 .progressText {
-  display: block;
-  text-align: center;
-  font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 0.25rem;
+  display: none; /* Hide on mobile */
 }
 
 .mainContent {
-  flex: 1;
+  grid-column: 1;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  width: 100%;
   padding: 0 1rem;
+  /* overflow-y: auto; */
 }
 
-.instructions {
-  text-align: center;
-  padding: 1.5rem;
-  background: #f8fafc;
+/* Example card styling */
+.exampleCard {
+  background: #f9fafb;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 1rem;
   margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
 }
 
 .questionTitle {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 1rem;
-  line-height: 1.3;
-  text-align: center;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 0.75rem;
-}
-
-.questionTitle strong {
-  color: #6366f1;
-}
-
-.translation {
   font-size: 1.125rem;
-  color: #475569;
-  font-style: italic;
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-.conjugationPrompt {
-  font-size: 1rem;
-  color: #475569;
-  margin-bottom: 1rem;
-}
-
-.conjugationPrompt strong {
-  color: #1e293b;
   font-weight: 600;
+  margin-bottom: 1rem;
+  color: #374151;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
 }
 
-.personaVerb {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #1e293b;
-  text-align: center;
-  margin-top: 1.5rem;
-  letter-spacing: 0.025em;
-}
-
-.verbPlaceholder {
-  color: #6366f1; /* Changed to indigo-500 */
-  font-style: italic;
+.questionInstruction {
+  color: #6b7280;
   font-weight: 500;
 }
 
+.questionEmphasis {
+  color: #3b82f6;
+  font-weight: 700;
+  background-color: #eff6ff;
+  border-radius: 4px;
+}
+
+.questionTense {
+  color: #ec4899;
+  font-weight: 600;
+  background-color: #fdf2f8;
+  border-radius: 4px;
+}
+
+.cardSentence {
+  font-size: 1.125rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  color: #1f2937;
+}
+
+.verbPlaceholder {
+  color: #6b7280;
+  font-style: italic;
+}
+
 .correctVerb {
-  color: #10b981; /* Changed to emerald-500 */
+  color: #10b981;
   font-weight: bold;
 }
 
 .wrongVerb {
-  color: #f43f5e; /* Changed to rose-500 */
+  color: #ef4444;
   font-weight: bold;
 }
 
-.exampleCard {
-  background: #fff;
-  border-radius: 12px;
-  padding: 1.25rem;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  margin-bottom: 1rem;
-}
-
-.cardSentence {
-  font-size: 1.25rem;
-  margin-bottom: 0.75rem;
-  line-height: 1.5;
-}
-
 .wordTranslations {
-  font-size: 0.875rem;
-  color: #64748b;
-  line-height: 1.4;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-top: 0.5rem;
 }
 
 .translationPair {
-  white-space: nowrap;
-  background: #f1f5f9;
-  padding: 0.375rem 0.75rem;
-  border-radius: 8px;
+  background: #f3f4f6;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
 }
 
-@media (min-width: 768px) {
-  .exampleCard {
-    padding: 2rem;
-  }
-  
-  .questionTitle {
-    font-size: 1.5rem;
-    margin-bottom: 1.25rem;
-    padding-bottom: 1rem;
-  }
-  
-  .translation {
-    font-size: 1.25rem;
-  }
+/* Answer section styling */
+.answerSection {
+  grid-column: 1;
+  grid-row: 3;
+  position: relative;
+  z-index: 110;
+  padding: 0 1rem 1rem;
+  background-color: #fff;
 }
 
-@media (max-width: 768px) {
-  .questionTitle {
-    font-size: 1.125rem;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.5rem;
-  }
-  
-  .exampleCard {
-    padding: 1rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .cardSentence {
-    font-size: 1.125rem;
-    margin-bottom: 0.5rem;
-  }
-  
-  .wordTranslations {
-    gap: 0.375rem;
-  }
-  
-  .translationPair {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.8125rem;
-  }
-  
-  .answerSection {
-    position: sticky;
-    bottom: 0;
-    z-index: 10;
-    padding-top: 0.5rem;
-    margin-top: auto;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
-  }
-  
-  .input {
-    padding: 0.875rem 1rem;
-    font-size: 1.125rem;
-    border-radius: 8px;
-  }
-  
-  .button {
-    padding: 0.875rem;
-    font-size: 1.125rem;
-    border-radius: 8px;
-  }
-  
-  /* Add space for keyboard */
-  .keyboardVisible .exampleCard {
-    padding: 0.75rem;
-  }
+.answerSectionInner {
+  display: grid;
+  height: 100%;
+  position: relative;
+  width: 100%;
 }
 
 .input {
   width: 100%;
-  padding: 1.25rem 1.5rem;
-  font-size: 1.375rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  transition: all 0.2s ease;
+  padding: 1rem;
+  font-size: 1.125rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
   background: white;
-}
-
-@media (min-width: 769px) {
-  .input {
-    font-size: 1.5rem;
-    padding: 1.5rem 1.75rem;
-  }
+  margin-bottom: 0.75rem;
+  transition: border-color 0.2s ease;
 }
 
 .input:focus {
+  border-color: #60a5fa;
   outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
 }
 
 .buttonContainer {
-  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
 }
 
 .button {
   width: 100%;
-  padding: 1.25rem;
-  font-size: 1.375rem;
-  font-weight: 500;
+  padding: 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
   border: none;
-  border-radius: 12px;
-  color: white;
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-@media (min-width: 769px) {
-  .button {
-    font-size: 1.5rem;
-    padding: 1.5rem;
-  }
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
 }
 
 .buttonNeutral {
-  background: #6366f1;
+  background-color: #e5e7eb;
+  color: #9ca3af;
 }
 
-.buttonNeutral:hover:not(:disabled) {
-  background: #4f46e5;
+.buttonNeutral:not(:disabled) {
+  background-color: #58cc02;
+  color: white;
 }
 
 .buttonCorrect {
-  background: #10b981;
-}
-
-.buttonCorrect:hover {
-  background: #059669;
+  background-color: #10b981;
+  color: white;
 }
 
 .buttonWrong {
-  background: #f43f5e;
+  background-color: #ef4444;
+  color: white;
 }
 
-.buttonWrong:hover {
-  background: #e11d48;
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+@media (min-width: 640px) {
+  .quizContainer {
+    max-width: 640px;
+    margin: 0 auto;;
+  }
+  
+  .progressText {
+    display: block;
+    font-size: 0.875rem;
+    color: #6b7280;
+    text-align: right;
+    margin-top: 0.25rem;
+  }
+  
+  .input {
+    font-size: 1.25rem;
+    padding: 1.25rem;
+  }
+  
+  .button {
+    max-width: 320px;
+  }
 }

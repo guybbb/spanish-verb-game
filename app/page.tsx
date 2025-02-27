@@ -1,13 +1,14 @@
 import Home from "@/_components/Home/home"
 import AuthStatus from "./_components/AuthStatus"
+import styles from "./page.module.css"
 
 export default function Page() {
   return (
-    <div className="flex flex-col min-h-screen bg-gray-100">
-      <header className="sticky top-0 z-10 bg-white shadow-md">
+    <div className={styles.quizLayout}>
+      <header className={styles.quizHeader}>
         <AuthStatus />
       </header>
-      <main className="flex-grow p-8">
+      <main className={styles.quizMain}>
         <Home />
       </main>
     </div>

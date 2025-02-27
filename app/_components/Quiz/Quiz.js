@@ -1,8 +1,7 @@
 import { ExampleSection } from './ExampleSection';
 import { QuizForm } from './QuizForm';
 import { useState } from 'react';
-import styles from './Quiz.module.css'
-import { KeyboardProvider } from './KeyboardContext';
+import styles from './Quiz.module.css';
 
 export default function Quiz({ question, onAnswer, current, total }) {
   const { verb, person, tense, translation, exampleData } = question;
@@ -21,37 +20,36 @@ export default function Quiz({ question, onAnswer, current, total }) {
   };
   
   return (
-    <KeyboardProvider>
-      <div className={styles.quizContainer}>
-        <div className={styles.progressBar}>
-          <div className={styles.progressTrack}>
-            <div
-              className={styles.progressFill}
-              style={{ width: `${(current / total) * 100}%` }}
-            />
-          </div>
-          <span className={styles.progressText}>
-            Question {current}/{total}
-          </span>
+    <div className={styles.quizContainer}>
+      <div className={styles.progressBar}>
+        <div className={styles.progressTrack}>
+          <div
+            className={styles.progressFill}
+            style={{ width: `${(current / total) * 100}%` }}
+          />
         </div>
-
-        <main className={styles.mainContent}>
-          <ExampleSection 
-            exampleData={exampleData} 
-            question={{...question, isCorrect}}
-            isSubmitted={isSubmitted}
-            translation={translation}
-          />
-
-          <QuizForm 
-            question={question}
-            onSubmit={handleSubmit}
-            onNext={handleNext}
-            isSubmitted={isSubmitted}
-            isCorrect={isCorrect}
-          />
-        </main>
+        <span className={styles.progressText}>
+          Question {current}/{total}
+        </span>
       </div>
-    </KeyboardProvider>
+
+      <div className={styles.mainContent}>
+        <ExampleSection 
+          exampleData={exampleData} 
+          question={{...question, isCorrect}}
+          isSubmitted={isSubmitted}
+          translation={translation}
+        />
+
+
+        <QuizForm 
+          question={question}
+          onSubmit={handleSubmit}
+          onNext={handleNext}
+          isSubmitted={isSubmitted}
+          isCorrect={isCorrect}
+        />
+      </div>
+    </div>
   );
 }

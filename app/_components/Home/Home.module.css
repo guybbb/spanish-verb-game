@@ -5,6 +5,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-y: auto;
+    scrollbar-width: none;
   }
   
   .title {
@@ -79,6 +81,20 @@
   .verbButton.mastered {
     background: #f0fdf4;
     border-color: #22c55e;
+    opacity: 1;
+    cursor: pointer;
+  }
+  
+  .verbButton.mastered:hover {
+    background: #dcfce7;
+    border-color: #16a34a;
+    transform: translateY(-1px);
+  }
+  
+  .verbButton.mastered.selected {
+    background: #bbf7d0;
+    border-color: #16a34a;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3);
   }
   
   .masteredBadge {
@@ -245,19 +261,6 @@
     font-size: 0.875rem;
   }
 
-  .verbButton.mastered {
-    background: #f0fdf4;
-    border-color: #22c55e;
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  
-  .verbButton.mastered:hover {
-    background: #f0fdf4;
-    border-color: #22c55e;
-    transform: none;
-  }
-  
   @media (min-width: 480px) {
     .grid {
       grid-template-columns: repeat(2, 1fr);

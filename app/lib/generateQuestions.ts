@@ -51,16 +51,34 @@ function isVerbMastered(progress: Progress, verb: string, tense: keyof Indicativ
 
 export async function getAvailableVerbs(selectedTense: keyof Indicativo<Forms>) {
   const progress = await loadProgressWithSync();
-  console.log('progress', progress)
-  return verbos()
-    .slice(0, 10) // Take the first 10 verbs from the ordered list
-    .map(verbData => {
-      return ({
+  const allVerbs = verbos().slice(0, 24); // Get a larger pool to work with
+  
+  // Separate verbs into mastered and unmastered
+  const masteredVerbs = [];
+  const unmasteredVerbs = [];
+  
+  for (const verbData of allVerbs) {
+    if (isVerbMastered(progress, verbData.infinitivo, selectedTense)) {
+      masteredVerbs.push({
         id: verbData.id,
         infinitive: verbData.infinitivo,
-        isMastered: isVerbMastered(progress, verbData.infinitivo, selectedTense)
+        isMastered: true
       });
-    });
+    } else {
+      unmasteredVerbs.push({
+        id: verbData.id,
+        infinitive: verbData.infinitivo,
+        isMastered: false
+      });
+    }
+  }
+  
+  // Take up to 9 unmastered verbs and up to 3 mastered verbs (most recent)
+  const selectedUnmastered = unmasteredVerbs.slice(0, 9);
+  const selectedMastered = masteredVerbs.slice(0, 3);
+  
+  // Combine and return up to 12 verbs total
+  return [...selectedUnmastered, ...selectedMastered];
 }
 
 /**
@@ -116,7 +134,11 @@ export async function generateQuestionsForTense(
       const tenseData = verbData.indicativo[selectedTense];
       const persons = Object.keys(tenseData);
 
-      return persons.map((person) => {
+      return persons
+      .filter(person => {
+        return tenseData[person]
+      })
+      .map((person) => {
         const correctAnswer = tenseData[person];
         const questionText = `¿Cuál es la forma de "${
           personLabels[person] || person
