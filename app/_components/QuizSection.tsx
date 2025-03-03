@@ -54,6 +54,7 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
       const loadedProgress = await loadProgressWithSync();
       setProgress(loadedProgress || {});
       setIsLoading(false);
+      console.log('progress before:', loadedProgress);
     }
     fetchProgress();
   }, [questions]);

@@ -111,6 +111,7 @@ async function getTopVerbs(selectedTense: keyof Indicativo<Forms>) {
 // Define standard Question interface
 export interface StdQuestion {
   verb: string;
+  ver_inf: string;
   person: string;
   tense: keyof Indicativo<Forms>;
   correctAnswer: string;
@@ -187,7 +188,8 @@ export async function generateQuestionsForTense(
         }" in the "${selectedTense}" tense.`;
 
         questionsArray.push({
-          verb: verbData.infinitivo,
+          verb: verbData.id,
+          ver_inf: verbData.infinitivo,
           tense: selectedTense,
           person: personLabels[person],
           questionText,
@@ -209,14 +211,13 @@ export async function updateProgress(
   person: string, 
   isCorrect: boolean
 ): Promise<any> {
-  const userId = "user123"; // Replace with real user ID logic
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
 
   try {
     const res = await fetch(`${baseUrl}/api/progress`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, verb, tense, person, isCorrect }),
+      body: JSON.stringify({ verb, tense, person, isCorrect }),
     });
 
     if (!res.ok) {

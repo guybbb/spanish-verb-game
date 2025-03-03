@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     }
 
     const prompt = `Use the Spanish verb "${verb}" with person:${person} in tense:${tense} but replace the verb with a blank (____). 
-    Make it about daily life. generate translation for each word excluding the verb or (____).
+    Make the sentence about daily life or some idiomatic expression. generate translation for each word excluding the verb or (____).
     Add trigger word to help with the tense such as ayer, siempre, una vez and more`
 
     console.log(`Generating new example via AI for: ${verb}, ${person}, ${tense}`)

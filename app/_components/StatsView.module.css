@@ -4,6 +4,7 @@
     padding: 2rem 1.5rem;
     background: white;
     overflow-y: auto;
+    scrollbar-width: none;
   }
   
   .title {

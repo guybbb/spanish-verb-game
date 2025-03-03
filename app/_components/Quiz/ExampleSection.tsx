@@ -38,28 +38,22 @@ export function ExampleSection({ exampleData, question, isSubmitted, translation
 
   // Split the sentence at the placeholder
   const [before, after] = sentence.split('____');
-
+  const verbSection = isSubmitted ? (
+    <span className={isCorrect ? styles.correctVerb : styles.wrongVerb}>
+      {correctAnswer}
+    </span>
+  ) : ( <span>(
+          <span className={styles.questionEmphasis}>{verb}</span>
+          /<span>{person}</span>            
+          )
+        </span>
+  )
   return (
-    <div className={styles.exampleCard}>
-      <h2 className={styles.questionTitle}>
-        <span className={styles.questionInstruction}>What is</span>
-        <span className={styles.questionEmphasis}>{verb}</span>
-        <span className={styles.questionInstruction}>for</span>
-        <span className={styles.questionEmphasis}>{person}</span>
-        <span className={styles.questionInstruction}>in {tense}?</span>
-      </h2>
+    <div className={styles.exampleCard}>                
       <div className={styles.exampleSection}>
         <p className={styles.cardSentence}>
           {before}
-          {isSubmitted ? (
-            <span className={isCorrect ? styles.correctVerb : styles.wrongVerb}>
-              {correctAnswer}
-            </span>
-          ) : (
-            <span className={styles.verbPlaceholder}>
-              _____
-            </span>
-          )}
+          {verbSection}
           {after}
         </p>
         <div className={styles.wordTranslations}>
@@ -68,8 +62,8 @@ export function ExampleSection({ exampleData, question, isSubmitted, translation
               {word} = {translation}
             </span>
           ))}
-        </div>
-      </div>
+        </div>      
+    </div>
     </div>
   );
 } 

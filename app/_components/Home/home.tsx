@@ -76,7 +76,7 @@ export default function Home() {
         const defaultCount = Math.min(unmasteredVerbs.length, maxSelectableVerbs);
         const defaultSelected = unmasteredVerbs
           .slice(0, defaultCount)
-          .map((v) => v.infinitive);
+          .map((v) => v.id);
     
         setSelectedVerbs(defaultSelected);
       })
@@ -96,7 +96,12 @@ export default function Home() {
 
     setIsLoading(true);
     try {
-      const qs = await generateQuestionsForTense(selectedTense, selectedVerbs);
+      // Convert selected IDs to infinitives for the API call
+      const selectedInfinitives = selectedVerbs.map(id => 
+        availableVerbs.find(v => v.id === id)?.infinitive || ''
+      ).filter(inf => inf !== '');
+      
+      const qs = await generateQuestionsForTense(selectedTense, selectedInfinitives);
       
       // Check if we got a congratulations message or regular questions
       if (qs.length === 1 && 'questionText' in qs[0] && !('verb' in qs[0])) {
@@ -162,16 +167,16 @@ export default function Home() {
     }
   };
 
-  const toggleVerbSelection = (verb: string, isMastered: boolean) => {
+  const toggleVerbSelection = (id: string, isMastered: boolean) => {
     // Allow selecting any verb, including mastered ones
     setSelectedVerbs((prev) => {
-      if (prev.includes(verb)) {
-        return prev.filter((v) => v !== verb);
+      if (prev.includes(id)) {
+        return prev.filter((v) => v !== id);
       }
       if (prev.length >= maxSelectableVerbs) {
         return prev;
       }
-      return [...prev, verb];
+      return [...prev, id];
     });
   };
 
@@ -211,8 +216,8 @@ export default function Home() {
             {masteredVerbs.map(({ id, infinitive, isMastered }) => (
               <button
                 key={id}
-                className={`${styles.verbButton} ${styles.mastered} ${selectedVerbs.includes(infinitive) ? styles.selected : ""}`}
-                onClick={() => toggleVerbSelection(infinitive, isMastered)}
+                className={`${styles.verbButton} ${styles.mastered} ${selectedVerbs.includes(id) ? styles.selected : ""}`}
+                onClick={() => toggleVerbSelection(id, isMastered)}
               >
                 {infinitive}
                 <span className={styles.masteredBadge}>✓</span>
@@ -269,16 +274,15 @@ export default function Home() {
                 <button
                   key={id}
                   className={`${styles.verbButton} 
-                    ${selectedVerbs.includes(infinitive) ? styles.selected : ""} 
+                    ${selectedVerbs.includes(id) ? styles.selected : ""} 
                     ${isMastered ? styles.mastered : ""}`}
-                  onClick={() => toggleVerbSelection(infinitive, isMastered)}
+                  onClick={() => toggleVerbSelection(id, isMastered)}
                   disabled={
-                    // Remove the isMastered condition to allow selecting mastered verbs
-                    (!selectedVerbs.includes(infinitive) &&
+                    (!selectedVerbs.includes(id) &&
                       selectedVerbs.length >= maxSelectableVerbs)
                   }
                 >
-                  {infinitive}
+                  {id}
                   {isMastered && (
                     <span className={styles.masteredBadge}>✓</span>
                   )}

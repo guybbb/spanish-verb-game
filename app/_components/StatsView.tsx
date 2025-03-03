@@ -62,6 +62,7 @@ export default function StatsView({ stats, onRestart, onChangeTense }: StatsView
 
     try {
       const progress = await loadProgressWithSync() as ProgressData | null;
+      console.log('after:',progress)
       if (!progress) {
         setMasteryLevels([]);
         return;
@@ -128,7 +129,7 @@ export default function StatsView({ stats, onRestart, onChangeTense }: StatsView
             <h3>Mistakes to Review:</h3>
             <ul className={styles.list}>
               {mistakes.map((mistake, index) => (
-                <li key={index} className={styles.mistake}>
+                <li className={styles.mistake}>
                   <strong>{mistake.verb}</strong> ({mistake.person}): 
                   <span className={styles.correction}>{mistake.correctAnswer}</span>
                 </li>
