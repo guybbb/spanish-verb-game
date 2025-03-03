@@ -233,6 +233,34 @@ export async function updateProgress(
 }
 
 /**
+ * Toggles the mastery status of a verb for a specific tense.
+ */
+export async function toggleVerbMastery(
+  verb: string,
+  tense: string,
+  setAsMastered: boolean
+): Promise<any> {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+
+  try {
+    const res = await fetch(`${baseUrl}/api/setMastery`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ verb, tense, setAsMastered }),
+    });
+
+    if (!res.ok) {
+      throw new Error("Failed to update mastery status");
+    }
+
+    return await res.json();
+  } catch (error) {
+    console.error("Failed to update mastery status:", error);
+    throw error;
+  }
+}
+
+/**
  * Loads progress from the remote API.
  */
 export async function loadProgressWithSync(userId: string = "user123"): Promise<Progress> {

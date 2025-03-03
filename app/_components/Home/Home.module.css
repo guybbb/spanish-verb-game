@@ -86,12 +86,19 @@
 
 .verbGrid {
     display: grid;
-    gap: 1rem;
+    gap: 1.25rem;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     width: 100%;
     margin-bottom: 2rem;
 }
   
+.verbContainer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
 .verbButton {
     position: relative;
     padding: 1rem;
@@ -100,9 +107,44 @@
     color: #1e293b;
     background: white;
     border: 2px solid #e2e8f0;
-    border-radius: 8px;
+    border-radius: 8px 8px 0 0;  /* Rounded top only */
     cursor: pointer;
     transition: all 0.2s ease;
+    flex-grow: 1;
+    text-align: center;
+}
+  
+.masteryToggle {
+    position: relative;
+    padding: 0.4rem;
+    font-size: 0.9rem;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;  /* Rounded bottom only */
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+  
+.masteryToggle:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
+}
+
+/* Mastery toggle for mastered verbs */
+.verbButton.mastered + .masteryToggle {
+    background: #f0fdf4;
+    border-color: #22c55e;
+    color: #15803d;
+}
+
+.verbButton.mastered + .masteryToggle:hover {
+    background: #dcfce7;
+    border-color: #16a34a;
 }
   
 .verbButton:hover {
@@ -302,4 +344,23 @@
     .grid {
       grid-template-columns: repeat(2, 1fr);
     }
+}
+
+/* Add some additional spacing for better appearance */
+.allMasteredMessage {
+  background: #f0f9ff;
+  padding: 1.5rem;
+  border-radius: 10px;
+  margin-bottom: 2rem;
+  text-align: center;
+  border: 1px solid #bae6fd;
+}
+
+.allMasteredMessage p {
+  margin: 0.5rem 0;
+}
+
+.allMasteredMessage p:first-child {
+  font-weight: 600;
+  color: #0369a1;
 }

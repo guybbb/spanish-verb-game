@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import {
   generateQuestionsForTense,
   getAvailableVerbs,
+  toggleVerbMastery
 } from "@/lib/generateQuestions";
 import { fetchExample } from "@/lib/generateExample";
 import QuizSection from "../QuizSection";
@@ -180,6 +181,40 @@ export default function Home() {
     });
   };
 
+  const toggleMasteryStatus = async (verb: string, isMastered: boolean) => {
+    if (!selectedTense) return;
+    
+    setIsLoading(true);
+    try {
+      // Get the infinitive form for the verb ID
+      const verbInfo = availableVerbs.find(v => v.id === verb);
+      if (!verbInfo) {
+        throw new Error("Verb not found");
+      }
+      
+      // Toggle the mastery status
+      await toggleVerbMastery(
+        verbInfo.infinitive,
+        selectedTense, 
+        !isMastered
+      );
+      
+      // Refresh the verbs list to reflect the updated status
+      const updatedVerbs = await getAvailableVerbs(selectedTense);
+      setAvailableVerbs(updatedVerbs);
+      
+      // Adjust selected verbs to avoid deselecting verbs when toggling mastery
+      const stillAvailableSelected = selectedVerbs.filter(id => 
+        updatedVerbs.some(v => v.id === id)
+      );
+      setSelectedVerbs(stillAvailableSelected);
+    } catch (error) {
+      console.error("Failed to toggle mastery status:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <main className={styles.container}>
@@ -214,14 +249,26 @@ export default function Home() {
           </div>
           <div className={styles.verbGrid}>
             {masteredVerbs.map(({ id, infinitive, isMastered }) => (
-              <button
+              <div 
                 key={id}
-                className={`${styles.verbButton} ${styles.mastered} ${selectedVerbs.includes(id) ? styles.selected : ""}`}
-                onClick={() => toggleVerbSelection(id, isMastered)}
+                className={styles.verbContainer}
               >
-                {infinitive}
-                <span className={styles.masteredBadge}>✓</span>
-              </button>
+                <button
+                  className={`${styles.verbButton} ${styles.mastered} ${selectedVerbs.includes(id) ? styles.selected : ""}`}
+                  onClick={() => toggleVerbSelection(id, isMastered)}
+                >
+                  {infinitive}
+                  <span className={styles.masteredBadge}>✓</span>
+                </button>
+                <button 
+                  className={styles.masteryToggle}
+                  onClick={() => toggleMasteryStatus(id, isMastered)}
+                  title="Mark as not mastered"
+                  aria-label="Mark as not mastered"
+                >
+                  🔄
+                </button>
+              </div>
             ))}
           </div>
           <div className={styles.actions}>
@@ -271,22 +318,34 @@ export default function Home() {
           <>            
             <div className={styles.verbGrid}>
               {availableVerbs.map(({ id, infinitive, isMastered }) => (
-                <button
+                <div 
                   key={id}
-                  className={`${styles.verbButton} 
-                    ${selectedVerbs.includes(id) ? styles.selected : ""} 
-                    ${isMastered ? styles.mastered : ""}`}
-                  onClick={() => toggleVerbSelection(id, isMastered)}
-                  disabled={
-                    (!selectedVerbs.includes(id) &&
-                      selectedVerbs.length >= maxSelectableVerbs)
-                  }
+                  className={styles.verbContainer}
                 >
-                  {id}
-                  {isMastered && (
-                    <span className={styles.masteredBadge}>✓</span>
-                  )}
-                </button>
+                  <button
+                    className={`${styles.verbButton} 
+                      ${selectedVerbs.includes(id) ? styles.selected : ""} 
+                      ${isMastered ? styles.mastered : ""}`}
+                    onClick={() => toggleVerbSelection(id, isMastered)}
+                    disabled={
+                      (!selectedVerbs.includes(id) &&
+                        selectedVerbs.length >= maxSelectableVerbs)
+                    }
+                  >
+                    {infinitive}
+                    {isMastered && (
+                      <span className={styles.masteredBadge}>✓</span>
+                    )}
+                  </button>
+                  <button 
+                    className={styles.masteryToggle}
+                    onClick={() => toggleMasteryStatus(id, isMastered)}
+                    title={isMastered ? "Mark as not mastered" : "Mark as mastered"}
+                    aria-label={isMastered ? "Mark as not mastered" : "Mark as mastered"}
+                  >
+                    {isMastered ? "🔄" : "✓"}
+                  </button>
+                </div>
               ))}
             </div>
             <div className={styles.actions}>

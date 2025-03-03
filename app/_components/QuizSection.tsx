@@ -90,6 +90,14 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
     setCurrentIndex(prev => prev + 1);
   };
 
+  // Handler for restarting the current quiz with the same questions but reshuffled
+  const handleRestartQuiz = () => {
+    setCurrentIndex(0);
+    setScore({ correct: 0, total: 0 });
+    setMistakes([]);
+    setShuffledQuestions(shuffleArray(questions)); // Reshuffle questions
+  };
+
   if (currentIndex >= shuffledQuestions.length) {
     return (
       <StatsView
@@ -98,7 +106,7 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
           totalQuestions: shuffledQuestions.length,
           tense: title,
         }}
-        onRestart={onChangeTense}
+        onRestart={handleRestartQuiz}
         onChangeTense={onChangeTense}
       />
     );
