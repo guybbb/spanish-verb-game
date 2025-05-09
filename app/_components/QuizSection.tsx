@@ -44,10 +44,20 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
   const [progress, setProgress] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [shuffledQuestions, setShuffledQuestions] = useState<Question[]>([]);
+  const [allVerbs, setAllVerbs] = useState<string[]>([]);
+  const [tenseName, setTenseName] = useState<string>("");
 
   useEffect(() => {
     // Shuffle questions when they are first received
     setShuffledQuestions(shuffleArray(questions));
+    
+    // Extract all unique verbs from the questions
+    const uniqueVerbs = Array.from(new Set(questions.map(q => q.verb)));
+    setAllVerbs(uniqueVerbs);
+    
+    // Extract just the tense name from the title
+    const titleParts = title.split(' - ');
+    setTenseName(titleParts[0]);
     
     // Load progress data
     async function fetchProgress() {
@@ -57,7 +67,7 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
       console.log('progress before:', loadedProgress);
     }
     fetchProgress();
-  }, [questions]);
+  }, [questions, title]);
 
   const handleAnswer = async (isCorrect: boolean) => {
     const currentQuestion = shuffledQuestions[currentIndex];
@@ -105,6 +115,8 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
           mistakes,
           totalQuestions: shuffledQuestions.length,
           tense: title,
+          allVerbs,
+          tenseName
         }}
         onRestart={handleRestartQuiz}
         onChangeTense={onChangeTense}

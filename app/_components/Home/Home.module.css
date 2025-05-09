@@ -96,55 +96,69 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
+    width: 100%;
+    max-width: 200px;
+    margin-inline: auto;
 }
 
 .verbButton {
-    position: relative;
+    width: 100%;
     padding: 1rem;
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 500;
     color: #1e293b;
     background: white;
     border: 2px solid #e2e8f0;
-    border-radius: 8px 8px 0 0;  /* Rounded top only */
+    border-radius: 12px;
     cursor: pointer;
-    transition: all 0.2s ease;
-    flex-grow: 1;
     text-align: center;
+    transition: all 0.2s ease;
 }
   
-.masteryToggle {
-    position: relative;
-    padding: 0.4rem;
-    font-size: 0.9rem;
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-top: none;
-    border-radius: 0 0 8px 8px;  /* Rounded bottom only */
-    cursor: pointer;
-    transition: all 0.2s ease;
+.verbButtonActions {
     display: flex;
     justify-content: center;
-    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
 }
-  
-.masteryToggle:hover {
+
+.masteryToggle {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
     background: #f1f5f9;
-    color: #1e293b;
-    border-color: #94a3b8;
+    border: 1px solid #cbd5e1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
-/* Mastery toggle for mastered verbs */
-.verbButton.mastered + .masteryToggle {
-    background: #f0fdf4;
-    border-color: #22c55e;
-    color: #15803d;
+.conjugationLink {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
 }
 
-.verbButton.mastered + .masteryToggle:hover {
-    background: #dcfce7;
-    border-color: #16a34a;
+.conjugationLink:hover {
+    background: #e2e8f0;
+    transform: translateY(-1px);
+}
+
+.masteryToggle:hover {
+    background: #e2e8f0;
+    transform: translateY(-1px);
 }
   
 .verbButton:hover {
@@ -180,15 +194,54 @@
     position: absolute;
     top: -5px;
     right: -5px;
+    width: 20px;
+    height: 20px;
+    font-size: 0.8rem;
     background: #22c55e;
     color: white;
     border-radius: 50%;
-    width: 20px;
-    height: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+  
+.completedBadge {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 20px;
+    height: 20px;
+    font-size: 0.8rem;
+    background: #d946ef;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.verbButton.completed {
+    background: #fdf4ff;
+    border-color: #d946ef;
+    border-width: 2px;
+}
+
+.verbButton.completed.mastered {
+    background: linear-gradient(135deg, #f0fdf4 0%, #fdf4ff 100%);
+    border-color: #a855f7;
+}
+
+.verbButton.completed:hover {
+    background: #fae8ff;
+    border-color: #c026d3;
+    transform: translateY(-1px);
+}
+
+.verbButton.completed.mastered:hover {
+    background: linear-gradient(135deg, #dcfce7 0%, #fae8ff 100%);
+    border-color: #8b5cf6;
 }
   
 .actions {
@@ -363,4 +416,223 @@
 .allMasteredMessage p:first-child {
   font-weight: 600;
   color: #0369a1;
+}
+
+/* Add a section for the mastered verbs button on the home screen */
+.masteredVerbsSection {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.masteredVerbsButton {
+  padding: 1rem 2rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1e293b;
+  background: linear-gradient(135deg, #fdf4ff 0%, #e0f2fe 100%);
+  border: 2px solid #a78bfa;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.masteredVerbsButton:hover {
+  background: linear-gradient(135deg, #fae8ff 0%, #cffafe 100%);
+  border-color: #8b5cf6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.masteredVerbsButton:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Mastered verbs screen */
+.masteredVerbsInfo {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background-color: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  text-align: center;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  margin: 2rem 0;
+  background-color: #f8fafc;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+  text-align: center;
+  color: #64748b;
+}
+
+.verbInfo {
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+  display: flex;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.tenseTags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.tenseTag {
+  background-color: #e2e8f0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  color: #475569;
+  text-transform: capitalize;
+}
+
+.tenseTag.presente {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.tenseTag.preterito {
+  background-color: #fce7f3;
+  color: #be185d;
+}
+
+.tenseTag.imperfecto {
+  background-color: #ddd6fe;
+  color: #6d28d9;
+}
+
+.tenseTag.futuro {
+  background-color: #d9f99d;
+  color: #3f6212;
+}
+
+.tenseSection {
+  margin-bottom: 2rem;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+}
+
+.tenseSectionTitle {
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+  text-transform: capitalize;
+  font-size: 1.2rem;
+  text-align: center;
+  font-weight: 600;
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.tenseSectionTitle.presente {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+.tenseSectionTitle.preterito {
+  background-color: #fce7f3;
+  color: #be185d;
+}
+
+.tenseSectionTitle.imperfecto {
+  background-color: #ddd6fe;
+  color: #6d28d9;
+}
+
+.tenseSectionTitle.futuro {
+  background-color: #d9f99d;
+  color: #3f6212;
+}
+
+.practiceButton {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #1e293b;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.practiceButton:hover {
+  background-color: #e2e8f0;
+  transform: translateY(-1px);
+}
+
+.practiceAllSection {
+  margin-top: 2rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.practiceAllSection h3 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.practiceButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.practiceAllButton {
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1e293b;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.practiceAllButton:hover {
+  background-color: #f1f5f9;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.practiceAllButton.presente {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.practiceAllButton.preterito {
+  background-color: #fce7f3;
+  border-color: #f9a8d4;
+}
+
+.practiceAllButton.imperfecto {
+  background-color: #ddd6fe;
+  border-color: #c4b5fd;
+}
+
+.practiceAllButton.futuro {
+  background-color: #d9f99d;
+  border-color: #a3e635;
 }

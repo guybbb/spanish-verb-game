@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import styles from "./StatsView.module.css";
-import { loadProgressWithSync } from "@/lib/generateQuestions";
+import { loadProgressWithSync, markVerbsCompleteFromQuiz } from "@/lib/generateQuestions";
 import { ReactNode } from 'react';
 
 interface Mistake {
@@ -14,6 +14,8 @@ interface Stats {
   mistakes: Mistake[];
   totalQuestions: number;
   tense: string;
+  allVerbs?: string[]; // Optional array of all verbs in the quiz
+  tenseName?: string;  // Optional tense name without verb info
 }
 
 interface StatsViewProps {
@@ -56,6 +58,63 @@ export default function StatsView({ stats, onRestart, onChangeTense }: StatsView
   const { mistakes = [], totalQuestions = 0, tense = '' } = stats || {};
   const [masteryLevels, setMasteryLevels] = useState<MasteryLevel[]>([]);
   const [isLoadingMastery, setIsLoadingMastery] = useState(true);
+  const [completionChecked, setCompletionChecked] = useState(false);
+  const [completedVerbs, setCompletedVerbs] = useState<string[]>([]);
+  const [showCompletionMessage, setShowCompletionMessage] = useState(false);
+
+  // Check for completion based on quiz results
+  useEffect(() => {
+    if (completionChecked || !stats || !totalQuestions) return;
+    
+    const correctAnswers = totalQuestions - mistakes.length;
+    const successRate = correctAnswers / totalQuestions;
+    
+    // Use allVerbs if available, otherwise try to extract verbs from other sources
+    let uniqueVerbs: string[] = [];
+    
+    if (stats.allVerbs && stats.allVerbs.length > 0) {
+      // Use the pre-extracted verbs if available
+      uniqueVerbs = stats.allVerbs;
+    } else {
+      // Extract verbs from mistakes as fallback
+      const verbsWithMistakes = Array.from(new Set(mistakes.map(m => m.verb)));
+      uniqueVerbs = verbsWithMistakes;
+      
+      // If no verbs from mistakes, try to extract from title
+      if (uniqueVerbs.length === 0) {
+        const titleParts = tense.split(' - ');
+        if (titleParts.length > 1) {
+          const verbsInTitle = titleParts[1]
+            .split(',')
+            .map(v => v.trim().split(' ')[0]);
+          uniqueVerbs.push(...verbsInTitle);
+        }
+      }
+    }
+    
+    // Use tenseName if available, otherwise extract from tense
+    const actualTenseName = stats.tenseName || tense.split(' - ')[0];
+    
+    console.log('Checking completion for verbs:', uniqueVerbs, 'in tense:', actualTenseName);
+    
+    // Only show completion message if success rate is 90% or higher
+    if (successRate >= 0.9 && uniqueVerbs.length > 0) {
+      setCompletedVerbs(uniqueVerbs);
+      setShowCompletionMessage(true);
+    }
+    
+    // Mark verbs as complete if quiz success rate is 90% or higher
+    markVerbsCompleteFromQuiz({
+      verbs: uniqueVerbs,
+      tense: actualTenseName,
+      totalQuestions,
+      correctAnswers
+    }).then(() => {
+      setCompletionChecked(true);
+      // Refresh mastery data after marking verbs as complete
+      calculateMastery();
+    });
+  }, [stats, mistakes, totalQuestions, tense, completionChecked]);
 
   const calculateMastery = async () => {
     setIsLoadingMastery(true);
@@ -118,6 +177,30 @@ export default function StatsView({ stats, onRestart, onChangeTense }: StatsView
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>Practice Results</h2>
+      
+      {/* Add completion message if verbs were completed */}
+      {showCompletionMessage && (
+        <div className={styles.completionMessage}>
+          <h3 className={styles.completionTitle}>
+            <span className={styles.completionIcon}>🎉</span>
+            Verbs Completed!
+          </h3>
+          <p>
+            Congratulations! You've achieved a score of {Math.round(((totalQuestions - mistakes.length) / totalQuestions) * 100)}%
+            in this quiz, which means the following verbs have been marked as completed in {stats.tenseName || tense.split(' - ')[0]} tense:
+          </p>
+          <ul className={styles.completedVerbsList}>
+            {completedVerbs.map(verb => (
+              <li key={verb} className={styles.completedVerbItem}>{verb}</li>
+            ))}
+          </ul>
+          <p className={styles.completionNote}>
+            Completed verbs will be marked with a <span className={styles.starIcon}>★</span> badge 
+            and will remain marked as completed regardless of future practice results.
+          </p>
+        </div>
+      )}
+      
       <div className={styles.stats}>
         <p className={styles.score}>
           Score: {totalQuestions - mistakes.length}/{totalQuestions} (

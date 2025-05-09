@@ -1,0 +1,190 @@
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modalContent {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  padding: 2rem;
+}
+
+.closeButton {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 36px;
+  height: 36px;
+  font-size: 1.5rem;
+  border: none;
+  background: #f1f5f9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.closeButton:hover {
+  background: #e2e8f0;
+}
+
+.modalHeader {
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 1rem;
+}
+
+.verbTitle {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.verbType {
+  font-size: 1rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.translation {
+  color: #64748b;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.verbBasics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.basicForm {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.formLabel {
+  font-weight: 600;
+  color: #475569;
+}
+
+.formValue {
+  color: #1e293b;
+}
+
+.conjugationSection {
+  margin-bottom: 2.5rem;
+}
+
+.sectionTitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.tenseGroup {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.conjugationTable {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tenseTitle {
+  background: #f1f5f9;
+  padding: 0.75rem 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.conjugationTable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.conjugationTable tr:not(:last-child) {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.conjugationTable td {
+  padding: 0.75rem 1rem;
+}
+
+.person {
+  font-weight: 500;
+  color: #475569;
+  width: 40%;
+}
+
+.conjugation {
+  color: #1e293b;
+  font-weight: 400;
+}
+
+.noteSection {
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 2rem;
+}
+
+.attribution {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-align: right;
+  margin-top: 2rem;
+}
+
+@media (max-width: 640px) {
+  .modalContent {
+    padding: 1.5rem;
+  }
+  
+  .tenseGroup {
+    grid-template-columns: 1fr;
+  }
+  
+  .verbBasics {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+} 

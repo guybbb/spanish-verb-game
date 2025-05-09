@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { NextRequest } from "next/server";
 import { auth } from "@/auth";
+import { sql } from '@vercel/postgres';
 
 const prisma = new PrismaClient();
 
@@ -12,8 +13,37 @@ interface Progress {
     [tense: string]: {
       attempts: { [person: string]: number };
       successes: { [person: string]: number };
+      completed: boolean;
+      completedAt?: string;
     };
   };
+}
+
+/**
+ * Checks if a verb should be marked as completed based on progress data
+ */
+function shouldBeCompleted(progress: any, verb: string, tense: string): boolean {
+  if (!progress[verb] || !progress[verb][tense]) return false;
+  
+  // If already completed, no need to check again
+  if (progress[verb][tense].completed) return false;
+  
+  const attempts = progress[verb][tense].attempts;
+  const successes = progress[verb][tense].successes;
+  
+  // Calculate total attempts and successes
+  const totalAttempts = Object.values(attempts).reduce<number>(
+    (sum: number, count: unknown) => sum + (typeof count === 'number' ? count : 0), 
+    0
+  );
+  
+  const totalSuccesses = Object.values(successes).reduce<number>(
+    (sum: number, count: unknown) => sum + (typeof count === 'number' ? count : 0), 
+    0
+  );
+  
+  // Mark as completed if at least 10 attempts with 90% success rate
+  return totalAttempts >= 10 && totalAttempts > 0 && (totalSuccesses / totalAttempts) >= 0.9;
 }
 
 // Handle GET requests to retrieve user progress
@@ -78,7 +108,7 @@ export async function POST(request: NextRequest) {
       progress[verb] = {};
     }
     if (!progress[verb][tense]) {
-      progress[verb][tense] = { attempts: {}, successes: {} };
+      progress[verb][tense] = { attempts: {}, successes: {}, completed: false };
     }
 
     progress[verb][tense].attempts[person] = 
@@ -87,6 +117,13 @@ export async function POST(request: NextRequest) {
     if (isCorrect) {
       progress[verb][tense].successes[person] = 
         (progress[verb][tense].successes[person] || 0) + 1;
+    }
+
+    // Check if verb should be marked as completed
+    if (shouldBeCompleted(progress, verb, tense) && !progress[verb][tense].completed) {
+      progress[verb][tense].completed = true;
+      progress[verb][tense].completedAt = new Date().toISOString();
+      console.log(`Verb ${verb} in tense ${tense} marked as completed!`);
     }
 
     // Single database update
@@ -101,6 +138,30 @@ export async function POST(request: NextRequest) {
     console.error("Error updating progress:", error);
     return NextResponse.json(
       { error: "Error updating progress" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const { progress } = await request.json();
+    
+    if (!progress) {
+      return NextResponse.json(
+        { error: 'Progress data is required' },
+        { status: 400 }
+      );
+    }
+    
+    // Update the entire progress object
+    await sql`UPDATE progress SET data = ${progress} WHERE id = 'user123'`;
+    
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Database error:', error);
+    return NextResponse.json(
+      { error: 'Failed to update progress' },
       { status: 500 }
     );
   }
