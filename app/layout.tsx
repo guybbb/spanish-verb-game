@@ -9,6 +9,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata = {
   title: "Spanish Verbs Game",
   description: "Interactive web application to help users practice Spanish verb conjugations",
+  viewport: "width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content",
 }
 
 export default async function RootLayout({
@@ -19,7 +20,6 @@ export default async function RootLayout({
   
   return (
     <html lang="en">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <body className={`${inter.className} antialiased`}>
         <Providers>
           {children}

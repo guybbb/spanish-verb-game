@@ -6,11 +6,18 @@
     min-height: 460px;
     background-color: #fff;
     position: fixed;
+    /* Use dynamic viewport height that adapts to keyboard */
+    height: 100dvh;
+    /* Fallback for browsers that don't support dvh */
     height: 100vh;
+    /* Support for newer viewport units */
+    height: 100svh; /* Small viewport height - excludes keyboard */
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
+    /* Ensure proper handling when keyboard appears */
+    overflow: hidden;
   }
   
   .quizHeader {
@@ -19,6 +26,8 @@
     background-color: #fff;
     z-index: 100;
     padding: 0.75rem 1rem;
+    /* Ensure header is always visible */
+    flex-shrink: 0;
   }
 
   .quizMain {
@@ -26,8 +35,13 @@
     grid-row: 2;
     display: grid;
     grid-template-rows: 1fr;
-    overflow: scroll;
+    overflow: auto;
     scrollbar-width: none;
+    /* Ensure content can scroll when keyboard is open */
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    /* Support for safe areas on mobile */
+    padding-bottom: env(keyboard-inset-height, 0px);
   }
   
   @media (min-width: 640px) {
