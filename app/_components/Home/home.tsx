@@ -210,6 +210,15 @@ export default function Home() {
       );
       
       setQuestions(questionsWithExamples);
+      
+      // Extract verb infinitives from the generated questions for tracking
+      const verbInfinitives = Array.from(new Set(apiQuestions.map(q => 
+        availableVerbs.find(v => v.id === q.verb)?.infinitive || q.verb
+      )));
+      setActiveVerbs(verbInfinitives);
+      
+      // Show the quiz
+      setShowQuiz(true);
     } catch (error) {
       console.error("Failed to generate lesson:", error);
     } finally {
