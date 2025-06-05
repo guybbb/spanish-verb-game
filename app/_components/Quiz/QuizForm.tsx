@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import styles from "./Quiz.module.css";
 import { QuizQuestion } from "./ExampleSection";
 
@@ -23,6 +23,24 @@ export function QuizForm({ question, onSubmit, onNext, isSubmitted, isCorrect }:
     onNext();
     setUserAnswer(""); 
   };
+
+  // Global Enter key listener ONLY for CONTINUE state (when input is disabled)
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && isSubmitted) {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+
+    if (isSubmitted) {
+      document.addEventListener('keydown', handleGlobalKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleGlobalKeyDown);
+    };
+  }, [isSubmitted, handleNext]);
 
   return (
     <section className={styles.answerSection}>

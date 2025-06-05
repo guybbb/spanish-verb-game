@@ -288,20 +288,9 @@ export default function Home() {
   const handleCloseQuiz = async () => {
     setShowQuiz(false);
     setActiveVerbs([]);
-    
-    // Refresh the available verbs list when returning from a quiz
-    // to ensure completion status is updated in the UI
-    if (selectedTense) {
-      setIsLoading(true);
-      try {
-        const updatedVerbs = await getAvailableVerbs(selectedTense);
-        setAvailableVerbs(updatedVerbs);
-      } catch (error) {
-        console.error("Error refreshing verbs:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
+    setSelectedTense(null);
+    setSelectedVerbs([]);
+    setShowVerbSelector(false);
   };
 
   // New function to fetch all mastered verbs

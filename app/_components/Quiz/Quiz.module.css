@@ -1,31 +1,22 @@
 /* Mobile-optimized layout with grid positioning */
 .quizContainer {
-  display: grid;
-  grid-template-columns: 100%;
-  grid-template-rows: min-content 1fr min-content;
-  grid-gap: 20px;
-  /* Use small viewport height to avoid keyboard issues */
-  height: 100svh;
-  /* Fallback for older browsers */
-  height: 100vh;
-  /* Dynamic viewport height for modern browsers */
-  height: 100dvh;
-  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  /* Use dynamic viewport height for better keyboard support */
+  min-height: 100vh;
+  min-height: 100dvh; /* Modern browsers */
   background-color: #fff;
   position: relative;
-  /* Enable scrolling when needed */
-  overflow: auto;
+  /* Allow natural scrolling */
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 .progressBar {
-  grid-column: 1;
-  grid-row: 1;
+  flex-shrink: 0;
   padding: 1rem 0.75rem 0;
   background-color: #fff;
   z-index: 100;
-  /* Ensure progress bar is always visible */
-  flex-shrink: 0;
 }
 
 .progressTrack {
@@ -47,18 +38,14 @@
 }
 
 .mainContent {
-  grid-column: 1;
-  grid-row: 2;
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
   width: 100%;
-  padding: 0 1rem;
-  /* Allow content to scroll when keyboard appears */
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  /* Ensure proper space for content */
-  flex: 1;
+  padding: 1rem;
+  /* Ensure content has space above input */
+  padding-bottom: 0;
 }
 
 /* Example card styling */
@@ -140,27 +127,18 @@
 
 /* Answer section styling */
 .answerSection {
-  grid-column: 1;
-  grid-row: 3;
-  position: relative;
-  z-index: 110;
-  padding: 0 1rem;
-  /* Add bottom padding for keyboard safe area */
-  padding-bottom: max(1rem, env(keyboard-inset-height, 0px));
-  background-color: #fff;
-  /* Ensure answer section doesn't get pushed off screen */
   flex-shrink: 0;
-  /* Add top margin to ensure some space */
-  margin-top: auto;
+  padding: 1rem;
+  background-color: #fff;
+  /* Add safe area support for devices with bottom safe areas */
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
 }
 
 .answerSectionInner {
-  display: grid;
-  height: 100%;
-  position: relative;
-  width: 100%;
-  /* Ensure proper spacing */
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
+  width: 100%;
 }
 
 .input {
@@ -171,7 +149,6 @@
   border-radius: 8px;
   background: white;
   transition: border-color 0.2s ease;
-  /* Ensure input is always visible */
   box-sizing: border-box;
   /* Prevent zoom on iOS */
   font-size: max(1rem, 16px);
@@ -186,8 +163,6 @@
 .buttonContainer {
   display: flex;
   justify-content: center;
-  /* Ensure button container has proper spacing */
-  margin-top: 0.5rem;
 }
 
 .button {
@@ -201,8 +176,8 @@
   transition: all 0.2s ease;
   text-transform: uppercase;
   letter-spacing: 0.025em;
-  /* Ensure button is always accessible */
-  min-height: 44px; /* iOS touch target minimum */
+  /* Ensure button is accessible */
+  min-height: 44px;
 }
 
 .buttonNeutral {
@@ -252,76 +227,33 @@
 }
 
 @media (max-width: 639px) {
-  /* Mobile-specific optimizations for keyboard handling */
+  /* Simple mobile optimizations */
   .quizContainer {
-    /* Use small viewport height to account for keyboard */
-    height: 100svh;
-    /* Additional fallbacks for better keyboard support */
-    height: calc(100vh - env(keyboard-inset-height, 0px));
-    /* Ensure minimum usable space */
-    min-height: 300px;
-    /* Enable momentum scrolling on iOS */
-    -webkit-overflow-scrolling: touch;
-    /* Smooth scrolling for better UX */
-    scroll-behavior: smooth;
+    /* Let the browser handle keyboard naturally */
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
-  .mainContent {
-    /* Ensure content can scroll smoothly */
-    overflow-y: scroll;
-    -webkit-overflow-scrolling: touch;
-    /* Reserve space for input */
-    padding-bottom: 2rem;
-    /* Improve scroll performance */
-    will-change: scroll-position;
-  }
-
-  .answerSection {
-    /* Ensure answer section is always accessible */
-    position: sticky;
-    bottom: 0;
-    /* Add safe area support for newer devices */
-    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px), env(keyboard-inset-height, 0px));
-    /* Ensure background covers any gaps */
-    background: linear-gradient(to top, #fff 70%, rgba(255,255,255,0.95) 100%);
-    /* Add slight shadow for better visual separation */
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-  }
-
-  .input {
-    /* Prevent iOS zoom on focus */
-    font-size: 16px;
-    /* Ensure input is always visible when focused */
-    scroll-margin-bottom: 100px;
-  }
-
-  /* Handle focus state for better keyboard interaction */
-  .input:focus {
-    /* Ensure focused input scrolls into view */
-    scroll-margin-top: 20px;
-    scroll-margin-bottom: 120px;
-  }
-
-  /* Optimize example card for mobile */
   .exampleCard {
-    /* Reduce padding on mobile for more space */
+    /* Slightly reduce padding on mobile for more space */
     padding: 0.75rem;
-    margin-bottom: 0.75rem;
-    /* Ensure card content is easily readable */
-    scroll-margin-top: 80px;
+    margin-bottom: 1rem;
   }
 
   .questionTitle {
     /* Adjust font size for mobile readability */
     font-size: 1rem;
     margin-bottom: 0.75rem;
-    /* Ensure title is always visible */
-    scroll-margin-top: 60px;
   }
 
   .cardSentence {
     /* Optimize text size for mobile */
     font-size: 1rem;
     line-height: 1.5;
+  }
+
+  .input {
+    /* Ensure proper font size to prevent zoom on iOS */
+    font-size: 16px;
   }
 }
