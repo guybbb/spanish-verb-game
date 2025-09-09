@@ -120,10 +120,24 @@ export default function Home() {
     setIsLoading(true);
     
     try {
+      // Refresh available verbs to ensure we have the latest data
+      const currentAvailableVerbs = await getAvailableVerbs(selectedTense);
+      
       // Convert selected IDs to infinitives for the API call
       const selectedInfinitives = selectedVerbs
-        .map(id => availableVerbs.find(v => v.id === id)?.infinitive || '')
-        .filter(inf => inf !== '');
+        .map(id => currentAvailableVerbs.find(v => v.id === id)?.infinitive)
+        .filter((infinitive): infinitive is string => infinitive !== undefined);
+      
+      if (selectedInfinitives.length === 0) {
+        console.error('No valid infinitives found for selected verbs. This may happen if verbs were removed from the selection after mastery status changes.');
+        alert('Some selected verbs are no longer available. Please reselect your verbs.');
+        setIsLoading(false);
+        
+        // Refresh the available verbs and reset selection
+        setAvailableVerbs(currentAvailableVerbs);
+        setSelectedVerbs([]);
+        return;
+      }
       
       // Generate questions for the selected verbs
       const apiQuestions = await generateQuestionsForTense(selectedTense, selectedInfinitives);
