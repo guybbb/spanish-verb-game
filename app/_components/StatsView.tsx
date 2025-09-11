@@ -212,7 +212,7 @@ export default function StatsView({ stats, onRestart, onChangeTense }: StatsView
             <h3>Mistakes to Review:</h3>
             <ul className={styles.list}>
               {mistakes.map((mistake, index) => (
-                <li className={styles.mistake}>
+                <li key={`mistake-${index}`} className={styles.mistake}>
                   <strong>{mistake.verb}</strong> ({mistake.person}): 
                   <span className={styles.correction}>{mistake.correctAnswer}</span>
                 </li>
@@ -243,15 +243,14 @@ export default function StatsView({ stats, onRestart, onChangeTense }: StatsView
                     ({overallAccuracy}%)
                   </span> - {' '}
                   {tenseAccuracies.map(({ tense: tenseName, accuracy }, index) => (
-                    <>
+                    <span key={tenseName}>
                       {index > 0 && ' | '}
                       <span 
-                        key={tenseName} 
                         className={`${styles.tenseAccuracy} ${getMasteryColor(accuracy)}`}
                       >
                         {tenseName} ({accuracy}%)
                       </span>
-                    </>
+                    </span>
                   ))}
                 </li>
               ))}

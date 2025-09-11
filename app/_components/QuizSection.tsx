@@ -8,6 +8,7 @@ import { ExampleData } from "./Quiz/ExampleSection";
 
 interface Question {
   verb: string;
+  ver_inf: string;
   person: string;
   tense: string;
   correctAnswer: string;
@@ -51,8 +52,8 @@ export default function QuizSection({ title, questions, onChangeTense }: QuizSec
     // Shuffle questions when they are first received
     setShuffledQuestions(shuffleArray(questions));
     
-    // Extract all unique verbs from the questions
-    const uniqueVerbs = Array.from(new Set(questions.map(q => q.verb)));
+    // Extract all unique verb infinitives from the questions
+    const uniqueVerbs = Array.from(new Set(questions.map(q => q.ver_inf)));
     setAllVerbs(uniqueVerbs);
     
     // Extract just the tense name from the title

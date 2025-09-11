@@ -145,6 +145,15 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: Request) {
   try {
+    const session = await auth();
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: "Unauthorized - Please log in" },
+        { status: 401 }
+      );
+    }
+
+    const userId = session.user.email;
     const { progress } = await request.json();
     
     if (!progress) {
@@ -154,8 +163,12 @@ export async function PUT(request: Request) {
       );
     }
     
-    // Update the entire progress object
-    await sql`UPDATE progress SET data = ${progress} WHERE id = 'user123'`;
+    // Update the entire progress object using Prisma
+    await prisma.userProgress.upsert({
+      where: { userId },
+      update: { progress },
+      create: { userId, progress },
+    });
     
     return NextResponse.json({ success: true });
   } catch (error) {

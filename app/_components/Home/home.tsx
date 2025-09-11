@@ -34,6 +34,7 @@ interface Verb {
 // Define stronger types for question objects
 interface Question {
   verb: string;
+  ver_inf: string;
   person: string;
   tense: string;
   correctAnswer: string;
@@ -44,6 +45,7 @@ interface Question {
 
 interface ApiQuestion {
   verb: string;
+  ver_inf: string;
   person: string;
   tense: TenseName;
   correctAnswer: string;
@@ -159,6 +161,7 @@ export default function Home() {
             // Return the question with the example data
             return {
               verb: q.verb,
+              ver_inf: q.ver_inf,
               person: q.person,
               tense: q.tense,
               correctAnswer: q.correctAnswer,
@@ -172,12 +175,13 @@ export default function Home() {
             // If we can't get an example, return a question with empty example
             return {
               verb: q.verb,
+              ver_inf: q.ver_inf,
               person: q.person,
               tense: q.tense,
               correctAnswer: q.correctAnswer,
               translation: q.translation,
               questionText: q.questionText,
-              exampleData: { spanish: "", english: "" }
+              exampleData: { sentence: "", wordTranslations: {} }
             };
           }
         })
@@ -219,7 +223,16 @@ export default function Home() {
             person: question.person,
             tense: question.tense,
           });
-          return { ...question, exampleData } as Question;
+          return { 
+            verb: question.verb,
+            ver_inf: question.ver_inf,
+            person: question.person,
+            tense: question.tense,
+            correctAnswer: question.correctAnswer,
+            translation: question.translation,
+            questionText: question.questionText,
+            exampleData 
+          } as Question;
         })
       );
       
@@ -319,15 +332,14 @@ export default function Home() {
         return;
       }
       
-      // Get verb details from verbos library
-      const allVerbs = await Promise.all(
-        tenses.map(tense => getAvailableVerbs(tense))
-      );
+      // Get verb details directly from verbos library (not limited to first 50)
+      const { verbos } = await import("verbos");
+      const allVerbosData = verbos();
       
-      // Flatten the array of verb arrays and create a map for quick lookup
-      const verbDetailsMap = new Map<string, Verb>();
-      allVerbs.flat().forEach(verb => {
-        verbDetailsMap.set(verb.infinitive, verb);
+      // Create a map for quick lookup of verb details
+      const verbDetailsMap = new Map<string, any>();
+      allVerbosData.forEach(verb => {
+        verbDetailsMap.set(verb.infinitivo, verb);
       });
       
       // Convert mastered verbs data to Verb objects
@@ -343,12 +355,16 @@ export default function Home() {
           }
         }
         
-        // If we have the details from verbos, use those
-        const verbDetails = verbDetailsMap.get(masteredVerb.verb);
+        // Get the verb details from verbos library
+        const verbData = verbDetailsMap.get(masteredVerb.verb);
         
-        if (verbDetails) {
+        if (verbData) {
+          // Create a Verb object with the correct structure
           result.push({
-            ...verbDetails,
+            id: verbData.id,
+            infinitive: verbData.infinitivo,
+            isMastered: Object.values(masteredVerb.mastered).some(v => v),
+            isCompleted: Object.values(masteredVerb.completed).some(v => v),
             tenses: relevantTenses
           });
         } else {
@@ -356,7 +372,7 @@ export default function Home() {
           result.push({
             id: masteredVerb.verb,
             infinitive: masteredVerb.verb,
-            isMastered: true,
+            isMastered: Object.values(masteredVerb.mastered).some(v => v),
             isCompleted: Object.values(masteredVerb.completed).some(v => v),
             tenses: relevantTenses
           });
@@ -453,7 +469,10 @@ export default function Home() {
                             selectedVerbs.length >= maxSelectableVerbs)
                         }
                       >
-                        {infinitive}
+                        <span className={styles.verbName}>{infinitive}</span>
+                        <span className={styles.verbTypeIndicator}>
+                          {getVerbInfo(infinitive).isRegular ? 'R' : 'I'}
+                        </span>
                         {isMastered && (
                           <span className={styles.masteredBadge}>✓</span>
                         )}
@@ -536,7 +555,10 @@ export default function Home() {
                     className={`${styles.verbButton} ${styles.mastered} ${selectedVerbs.includes(id) ? styles.selected : ""} ${isCompleted ? styles.completed : ""}`}
                     onClick={() => toggleVerbSelection(id, isMastered)}
                   >
-                    {infinitive}
+                    <span className={styles.verbName}>{infinitive}</span>
+                    <span className={styles.verbTypeIndicator}>
+                      {getVerbInfo(infinitive).isRegular ? 'R' : 'I'}
+                    </span>
                     <span className={styles.masteredBadge}>✓</span>
                     {isCompleted && (
                       <span className={styles.completedBadge}>★</span>
@@ -633,7 +655,10 @@ export default function Home() {
                           selectedVerbs.length >= maxSelectableVerbs)
                       }
                     >
-                      {infinitive}
+                      <span className={styles.verbName}>{infinitive}</span>
+                      <span className={styles.verbTypeIndicator}>
+                        {getVerbInfo(infinitive).isRegular ? 'R' : 'I'}
+                      </span>
                       {isMastered && (
                         <span className={styles.masteredBadge}>✓</span>
                       )}
@@ -722,23 +747,27 @@ export default function Home() {
   }
 
   if (showMasteredVerbs) {
-    // Group verbs by tense for better organization
-    const verbsByTense: Record<TenseName, Verb[]> = {} as Record<TenseName, Verb[]>;
+    // Create a flat list of verb-tense combinations
+    const verbTenseCombinations: Array<{
+      verb: Verb;
+      tense: TenseName;
+      key: string;
+    }> = [];
     
-    // Initialize empty arrays for each tense
-    tenses.forEach(tense => {
-      verbsByTense[tense] = [];
-    });
-    
-    // Group verbs by tense
     masteredVerbsList.forEach(verb => {
       verb.tenses?.forEach(tense => {
-        verbsByTense[tense].push(verb);
+        verbTenseCombinations.push({
+          verb,
+          tense,
+          key: `${verb.id}-${tense}`
+        });
       });
     });
     
-    // Check if there are any mastered verbs in any tense
-    const hasMasteredVerbs = Object.values(verbsByTense).some(verbList => verbList.length > 0);
+    // Sort by verb name for consistent ordering
+    verbTenseCombinations.sort((a, b) => a.verb.infinitive.localeCompare(b.verb.infinitive));
+    
+    const hasMasteredVerbs = verbTenseCombinations.length > 0;
     
     return (
       <main className={styles.container}>
@@ -755,163 +784,37 @@ export default function Home() {
               <p>Click on a verb to practice it again or use the controls to manage its status.</p>
             </div>
             
-            {tenses.map(tense => 
-              verbsByTense[tense].length > 0 && (
-                <div key={tense} className={styles.tenseSection}>
-                  <h3 className={`${styles.tenseSectionTitle} ${styles[tense]}`}>
-                    {tense}
-                  </h3>
-                  
-                  <div className={styles.verbGrid}>
-                    {verbsByTense[tense].map((verb) => (
-                      <div key={`${verb.id}-${tense}`} className={styles.verbContainer}>
-                        <button
-                          className={`${styles.verbButton} ${styles.mastered} ${verb.isCompleted ? styles.completed : ""}`}
-                          onClick={() => {
-                            // Set up to practice this specific verb in this tense
-                            setSelectedTense(tense);
-                            setShowMasteredVerbs(false);
-                            
-                            // Fetch verbs and select this one
-                            getAvailableVerbs(tense).then(verbs => {
-                              setAvailableVerbs(verbs);
-                              const matchingVerb = verbs.find(v => v.infinitive === verb.infinitive);
-                              if (matchingVerb) {
-                                setSelectedVerbs([matchingVerb.id]);
-                                setShowVerbSelector(true);
-                              }
-                            });
-                          }}
-                        >
-                          {verb.infinitive}
-                          {verb.isMastered && <span className={styles.masteredBadge}>✓</span>}
-                          {verb.isCompleted && <span className={styles.completedBadge}>★</span>}
-                        </button>
-                        
-                        <div className={styles.verbButtonActions}>
-                          <button 
-                            className={styles.practiceButton}
-                            onClick={() => {
-                              // Set up to generate a quiz for this verb in this tense
-                              setSelectedTense(tense);
-                              setShowMasteredVerbs(false);
-                              
-                              // Start practice with just this verb
-                              setIsLoading(true);
-                              const startPractice = async () => {
-                                try {
-                                  // Generate questions for just this verb
-                                  const apiQuestions = await generateQuestionsForTense(tense, [verb.infinitive]);
-                                  
-                                  // Filter out any congratulations messages
-                                  const stdQuestions = apiQuestions.filter(isStdQuestion);
-                                  
-                                  // Get examples
-                                  const questionsWithExamples = await Promise.all(
-                                    stdQuestions.map(async (q) => {
-                                      try {
-                                        const exampleData = await fetchExample({
-                                          verb: q.verb,
-                                          person: q.person,
-                                          tense: q.tense
-                                        });
-                                        
-                                        return {
-                                          verb: q.verb,
-                                          person: q.person,
-                                          tense: q.tense,
-                                          correctAnswer: q.correctAnswer,
-                                          translation: q.translation,
-                                          questionText: q.questionText,
-                                          exampleData
-                                        };
-                                      } catch (error) {
-                                        console.error("Error fetching example:", error);
-                                        return {
-                                          verb: q.verb,
-                                          person: q.person,
-                                          tense: q.tense,
-                                          correctAnswer: q.correctAnswer,
-                                          translation: q.translation,
-                                          questionText: q.questionText,
-                                          exampleData: { spanish: "", english: "" }
-                                        };
-                                      }
-                                    })
-                                  );
-                                  
-                                  setQuestions(questionsWithExamples);
-                                  setActiveVerbs([verb.infinitive]);
-                                  setShowQuiz(true);
-                                } catch (error) {
-                                  console.error("Error starting practice:", error);
-                                } finally {
-                                  setIsLoading(false);
-                                }
-                              };
-                              
-                              startPractice();
-                            }}
-                            title="Practice this verb"
-                            aria-label={`Practice ${verb.infinitive} in ${tense} tense`}
-                          >
-                            Practice
-                          </button>
-                          
-                          <button 
-                            className={styles.masteryToggle}
-                            onClick={() => {
-                              // Remove mastery for this specific verb in this tense
-                              toggleVerbMastery(verb.infinitive, tense, false)
-                                .then(() => {
-                                  // Refresh the mastered verbs list
-                                  fetchAllMasteredVerbs();
-                                });
-                            }}
-                            title="Remove mastered status"
-                            aria-label={`Remove mastered status for ${verb.infinitive} in ${tense}`}
-                          >
-                            🔄
-                          </button>
-                          
-                          <button 
-                            className={styles.conjugationLink}
-                            onClick={(e) => handleShowConjugation(verb.infinitive, e)}
-                            title="View all conjugations"
-                            aria-label={`View all conjugations for ${verb.infinitive}`}
-                          >
-                            👁️
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+            <div className={styles.masteredList}>
+              {verbTenseCombinations.map(({ verb, tense, key }) => (
+                <div key={key} className={styles.masteredListItem}>
+                  <div className={styles.verbInfo}>
+                    <span className={styles.verbName}>
+                      {verb.infinitive}
+                      <span className={styles.tenseTag}>{tense}</span>
+                    </span>
+                    <div className={styles.verbMeta}>
+                      <span className={styles.verbType}>
+                        {getVerbInfo(verb.infinitive).isRegular ? 'Regular' : 'Irregular'}
+                      </span>
+                      {verb.isMastered && <span className={styles.masteredBadge}>✓</span>}
+                      {verb.isCompleted && <span className={styles.completedBadge}>★</span>}
+                    </div>
                   </div>
-                </div>
-              )
-            )}
-            
-            <div className={styles.practiceAllSection}>
-              <h3>Practice Options</h3>
-              <div className={styles.practiceButtons}>
-                {tenses.map(tense => (
-                  verbsByTense[tense].length > 0 && (
-                    <button
-                      key={`practice-all-${tense}`}
-                      className={`${styles.practiceAllButton} ${styles[tense]}`}
+                  
+                  <div className={styles.verbActions}>
+                    <button 
+                      className={styles.practiceButton}
                       onClick={() => {
-                        // Set up to practice all mastered verbs in this tense
+                        // Set up to generate a quiz for this verb in this tense
                         setSelectedTense(tense);
                         setShowMasteredVerbs(false);
                         
-                        // Get all verb infinitives for this tense
-                        const verbInfinitives = verbsByTense[tense].map(v => v.infinitive);
-                        
-                        // Generate a quiz with these verbs
+                        // Start practice with just this verb
                         setIsLoading(true);
                         const startPractice = async () => {
                           try {
-                            // Generate questions for all selected verbs
-                            const apiQuestions = await generateQuestionsForTense(tense, verbInfinitives);
+                            // Generate questions for just this verb
+                            const apiQuestions = await generateQuestionsForTense(tense, [verb.infinitive]);
                             
                             // Filter out any congratulations messages
                             const stdQuestions = apiQuestions.filter(isStdQuestion);
@@ -928,6 +831,7 @@ export default function Home() {
                                   
                                   return {
                                     verb: q.verb,
+                                    ver_inf: q.ver_inf,
                                     person: q.person,
                                     tense: q.tense,
                                     correctAnswer: q.correctAnswer,
@@ -939,19 +843,20 @@ export default function Home() {
                                   console.error("Error fetching example:", error);
                                   return {
                                     verb: q.verb,
+                                    ver_inf: q.ver_inf,
                                     person: q.person,
                                     tense: q.tense,
                                     correctAnswer: q.correctAnswer,
                                     translation: q.translation,
                                     questionText: q.questionText,
-                                    exampleData: { spanish: "", english: "" }
+                                    exampleData: { sentence: "", wordTranslations: {} }
                                   };
                                 }
                               })
                             );
                             
                             setQuestions(questionsWithExamples);
-                            setActiveVerbs(verbInfinitives);
+                            setActiveVerbs([verb.infinitive]);
                             setShowQuiz(true);
                           } catch (error) {
                             console.error("Error starting practice:", error);
@@ -962,12 +867,39 @@ export default function Home() {
                         
                         startPractice();
                       }}
+                      title={`Practice ${verb.infinitive} in ${tense} tense`}
+                      aria-label={`Practice ${verb.infinitive} in ${tense} tense`}
                     >
-                      Practice All {tense} ({verbsByTense[tense].length} verbs)
+                      Practice
                     </button>
-                  )
-                ))}
-              </div>
+                    
+                    <button 
+                      className={styles.masteryToggle}
+                      onClick={() => {
+                        // Remove mastery for this specific verb in this tense
+                        toggleVerbMastery(verb.infinitive, tense, false)
+                          .then(() => {
+                            // Refresh the mastered verbs list
+                            fetchAllMasteredVerbs();
+                          });
+                      }}
+                      title={`Remove mastered status for ${verb.infinitive} in ${tense}`}
+                      aria-label={`Remove mastered status for ${verb.infinitive} in ${tense}`}
+                    >
+                      🔄
+                    </button>
+                    
+                    <button 
+                      className={styles.conjugationLink}
+                      onClick={(e) => handleShowConjugation(verb.infinitive, e)}
+                      title={`View all conjugations for ${verb.infinitive}`}
+                      aria-label={`View all conjugations for ${verb.infinitive}`}
+                    >
+                      👁️
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </>
         )}

@@ -14,6 +14,7 @@ export interface ExampleData {
 
 export interface QuizQuestion {
   verb: string;
+  ver_inf: string;
   person: string;
   tense: string;
   correctAnswer: string;
