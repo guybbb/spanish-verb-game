@@ -9,6 +9,18 @@
     scrollbar-width: none;
     min-height: 100vh;
 }
+
+.quizActive {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 100vh;
+    background: #fff;
+}
   
 .title {
     font-size: 2.5rem;

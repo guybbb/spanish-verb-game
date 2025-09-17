@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   generateQuestionsForTense,
   getAvailableVerbs,
@@ -77,6 +77,7 @@ export default function Home() {
   const [activeVerbs, setActiveVerbs] = useState<string[]>([]);
   const [showMasteredVerbs, setShowMasteredVerbs] = useState(false);
   const [masteredVerbsList, setMasteredVerbsList] = useState<Verb[]>([]);
+  const mainRef = useRef<HTMLElement | null>(null);
   
   // Calculate counts
   const unmasteredVerbs = availableVerbs.filter(v => !v.isMastered);
@@ -88,6 +89,48 @@ export default function Home() {
     const unmasteredCount = unmasteredVerbs.length;
     setMaxSelectableVerbs(unmasteredCount >= 2 ? 2 : Math.max(1, unmasteredCount));
   }, [unmasteredVerbs.length]);
+
+  useEffect(() => {
+    if (!showQuiz) {
+      return;
+    }
+
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const mainElement = mainRef.current;
+    if (!mainElement) {
+      return;
+    }
+
+    const userAgent = window.navigator.userAgent || window.navigator.vendor || "";
+    const isIOS = /iPad|iPhone|iPod/.test(userAgent);
+    const isSafari = /Safari/.test(userAgent) && !/CriOS|FxiOS|Chrome/.test(userAgent);
+
+    if (!(isIOS && isSafari)) {
+      return;
+    }
+
+    const handleFocus = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || !target.matches('[data-quiz-input]')) {
+        return;
+      }
+
+      requestAnimationFrame(() => {
+        if (mainRef.current) {
+          mainRef.current.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+      });
+    };
+
+    document.addEventListener("focusin", handleFocus);
+
+    return () => {
+      document.removeEventListener("focusin", handleFocus);
+    };
+  }, [showQuiz]);
 
   const handlePickTense = (tense: TenseName) => {
     setSelectedTense(tense);
@@ -400,7 +443,7 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <main className={styles.container}>
+      <main ref={mainRef} data-home-main className={styles.container}>
         <h2>Loading...</h2>
       </main>
     );
@@ -422,108 +465,124 @@ export default function Home() {
       return `${verb} (${info?.isRegular ? 'regular' : 'irregular'} ${info?.type}-verb)`;
     });
     
+    if (showQuiz) {
+      return (
+        <>
+          <main
+            ref={mainRef}
+            data-home-main
+            className={styles.quizActive}
+          >
+            <QuizSection
+              title={`${selectedTense} - ${verbTypes.join(', ')}`}
+              questions={questions}
+              onChangeTense={handleCloseQuiz}
+            />
+          </main>
+          {conjugationVerb && (
+            <ConjugationModal 
+              verb={conjugationVerb} 
+              onClose={handleCloseConjugationModal} 
+            />
+          )}
+        </>
+      );
+    }
+
     return (
       <>
-        {showQuiz ? (
-          <QuizSection
-            title={`${selectedTense} - ${verbTypes.join(', ')}`}
-            questions={questions}
-            onChangeTense={handleCloseQuiz}
-          />
-        ) : (
-          <main className={styles.container}>
-            <h2 className={styles.title}>Choose Your Practice Mode</h2>
-            <div className={styles.modeSelection}>
-              <button
-                className={`${styles.modeButton} ${styles.autoButton}`}
-                onClick={handleAutoSelect}
-              >
-                Start with {maxSelectableVerbs} recommended verb{maxSelectableVerbs !== 1 ? 's' : ''}
-              </button>
-              <div className={styles.divider}>
-                <span>or</span>
-              </div>
-              <button
-                className={`${styles.modeButton} ${styles.customButton}`}
-                onClick={() => setShowVerbSelector(true)}
-              >
-                Select specific verbs
-              </button>
-            </div>
-            {showVerbSelector && (
-              <>            
-                <div className={styles.verbGrid}>
-                  {availableVerbs.map(({ id, infinitive, isMastered, isCompleted }) => (
-                    <div 
-                      key={id}
-                      className={styles.verbContainer}
-                    >
-                      <button
-                        className={`${styles.verbButton} 
-                          ${selectedVerbs.includes(id) ? styles.selected : ""} 
-                          ${isMastered ? styles.mastered : ""}
-                          ${isCompleted ? styles.completed : ""}`}
-                        onClick={() => toggleVerbSelection(id, isMastered)}
-                        disabled={
-                          (!selectedVerbs.includes(id) &&
-                            selectedVerbs.length >= maxSelectableVerbs)
-                        }
-                      >
-                        <span className={styles.verbName}>{infinitive}</span>
-                        <span className={styles.verbTypeIndicator}>
-                          {getVerbInfo(infinitive).isRegular ? 'R' : 'I'}
-                        </span>
-                        {isMastered && (
-                          <span className={styles.masteredBadge}>✓</span>
-                        )}
-                        {isCompleted && (
-                          <span className={styles.completedBadge}>★</span>
-                        )}
-                      </button>
-                      <div className={styles.verbButtonActions}>
-                        <button 
-                          className={styles.masteryToggle}
-                          onClick={() => toggleMasteryStatus(id, isMastered)}
-                          title={isMastered ? "Mark as not mastered" : "Mark as mastered"}
-                          aria-label={isMastered ? "Mark as not mastered" : "Mark as mastered"}
-                        >
-                          {isMastered ? "🔄" : "✓"}
-                        </button>
-                        <button 
-                          className={styles.conjugationLink}
-                          onClick={(e) => handleShowConjugation(infinitive, e)}
-                          title="View all conjugations"
-                          aria-label={`View all conjugations for ${infinitive}`}
-                        >
-                          👁️
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className={styles.actions}>
-                  <button
-                    className={styles.startButton}
-                    onClick={handleStartLesson}
-                    disabled={selectedVerbs.length === 0}
-                  >
-                    Start Practice ({selectedVerbs.length}/{maxSelectableVerbs} verb{maxSelectableVerbs !== 1 ? 's' : ''})
-                  </button>
-                </div>
-              </>
-            )}
+        <main ref={mainRef} data-home-main className={styles.container}>
+          <h2 className={styles.title}>Choose Your Practice Mode</h2>
+          <div className={styles.modeSelection}>
             <button
-              className={styles.backButton}
-              onClick={() => {
-                setSelectedTense(null);
-                setSelectedVerbs([]);
-                setShowVerbSelector(false);
-              }}
+              className={`${styles.modeButton} ${styles.autoButton}`}
+              onClick={handleAutoSelect}
             >
-              Back to Tense Selection
+              Start with {maxSelectableVerbs} recommended verb{maxSelectableVerbs !== 1 ? 's' : ''}
             </button>
-          </main>
-        )}
+            <div className={styles.divider}>
+              <span>or</span>
+            </div>
+            <button
+              className={`${styles.modeButton} ${styles.customButton}`}
+              onClick={() => setShowVerbSelector(true)}
+            >
+              Select specific verbs
+            </button>
+          </div>
+          {showVerbSelector && (
+            <>            
+              <div className={styles.verbGrid}>
+                {availableVerbs.map(({ id, infinitive, isMastered, isCompleted }) => (
+                  <div 
+                    key={id}
+                    className={styles.verbContainer}
+                  >
+                    <button
+                      className={`${styles.verbButton} 
+                        ${selectedVerbs.includes(id) ? styles.selected : ""} 
+                        ${isMastered ? styles.mastered : ""}
+                        ${isCompleted ? styles.completed : ""}`}
+                      onClick={() => toggleVerbSelection(id, isMastered)}
+                      disabled={
+                        (!selectedVerbs.includes(id) &&
+                          selectedVerbs.length >= maxSelectableVerbs)
+                      }
+                    >
+                      <span className={styles.verbName}>{infinitive}</span>
+                      <span className={styles.verbTypeIndicator}>
+                        {getVerbInfo(infinitive).isRegular ? 'R' : 'I'}
+                      </span>
+                      {isMastered && (
+                        <span className={styles.masteredBadge}>✓</span>
+                      )}
+                      {isCompleted && (
+                        <span className={styles.completedBadge}>★</span>
+                      )}
+                    </button>
+                    <div className={styles.verbButtonActions}>
+                      <button 
+                        className={styles.masteryToggle}
+                        onClick={() => toggleMasteryStatus(id, isMastered)}
+                        title={isMastered ? "Mark as not mastered" : "Mark as mastered"}
+                        aria-label={isMastered ? "Mark as not mastered" : "Mark as mastered"}
+                      >
+                        {isMastered ? "🔄" : "✓"}
+                      </button>
+                      <button 
+                        className={styles.conjugationLink}
+                        onClick={(e) => handleShowConjugation(infinitive, e)}
+                        title="View all conjugations"
+                        aria-label={`View all conjugations for ${infinitive}`}
+                      >
+                        👁️
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className={styles.actions}>
+                <button
+                  className={styles.startButton}
+                  onClick={handleStartLesson}
+                  disabled={selectedVerbs.length === 0}
+                >
+                  Start Practice ({selectedVerbs.length}/{maxSelectableVerbs} verb{maxSelectableVerbs !== 1 ? 's' : ''})
+                </button>
+              </div>
+            </>
+          )}
+          <button
+            className={styles.backButton}
+            onClick={() => {
+              setSelectedTense(null);
+              setSelectedVerbs([]);
+              setShowVerbSelector(false);
+            }}
+          >
+            Back to Tense Selection
+          </button>
+        </main>
         {conjugationVerb && (
           <ConjugationModal 
             verb={conjugationVerb} 
@@ -539,7 +598,7 @@ export default function Home() {
     if (unmasteredVerbs.length === 0) {
       return (
         <>
-          <main className={styles.container}>
+          <main ref={mainRef} data-home-main className={styles.container}>
             <h2 className={styles.title}>Choose Your Practice Mode</h2>
             <div className={styles.allMasteredMessage}>
               <p>Congratulations! You have mastered all available verbs in this tense.</p>
@@ -617,7 +676,7 @@ export default function Home() {
 
     return (
       <>
-        <main className={styles.container}>
+        <main ref={mainRef} data-home-main className={styles.container}>
           <h2 className={styles.title}>Choose Your Practice Mode</h2>
           <div className={styles.modeSelection}>
             <button
@@ -721,7 +780,7 @@ export default function Home() {
 
   if (!selectedTense && !showMasteredVerbs) {
     return (
-      <main className={styles.container}>
+      <main ref={mainRef} data-home-main className={styles.container}>
         <h2 className={styles.title}>Choose a Tense to Practice</h2>
         <div className={styles.tenseGrid}>
           {tenses.map((tense) => (
@@ -770,7 +829,7 @@ export default function Home() {
     const hasMasteredVerbs = verbTenseCombinations.length > 0;
     
     return (
-      <main className={styles.container}>
+      <main ref={mainRef} data-home-main className={styles.container}>
         <h2 className={styles.title}>Mastered Verbs</h2>
         
         {!hasMasteredVerbs ? (
@@ -924,7 +983,7 @@ export default function Home() {
   }
 
   return (
-    <main className={styles.container}>
+    <main ref={mainRef} data-home-main className={styles.container}>
       <h2 className={styles.title}>Choose a Tense to Practice</h2>
       <div className={styles.tenseGrid}>
         {tenses.map((tense) => (

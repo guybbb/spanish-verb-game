@@ -63,6 +63,7 @@ export function QuizForm({ question, onSubmit, onNext, isSubmitted, isCorrect }:
           disabled={isSubmitted}
           autoComplete="off"      
           autoFocus
+          data-quiz-input="true"
         />
         <div className={styles.buttonContainer}>
           <button
