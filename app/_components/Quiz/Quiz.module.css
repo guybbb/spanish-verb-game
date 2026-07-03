@@ -1,15 +1,11 @@
-/* Mobile-optimized layout with grid positioning */
+/* Mobile-optimized layout: fills the app frame, never taller than it */
 .quizContainer {
   display: flex;
   flex-direction: column;
-  /* Use dynamic viewport height for better keyboard support */
-  min-height: 100vh;
-  min-height: 100dvh; /* Modern browsers */
+  flex: 1;
+  min-height: 0;
   background-color: #fff;
   position: relative;
-  /* Allow natural scrolling */
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .progressBar {
@@ -46,6 +42,10 @@
   padding: 1rem;
   /* Ensure content has space above input */
   padding-bottom: 0;
+  /* The question card and input scroll together as one unit if they
+     don't fit above the keyboard, so the sentence stays next to the input */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Example card styling */

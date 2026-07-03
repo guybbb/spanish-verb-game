@@ -18,7 +18,9 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    min-height: 100vh;
+    /* Must not exceed the visible viewport, otherwise focusing the input
+       scrolls the question out of view when the keyboard opens */
+    min-height: 0;
     background: #fff;
 }
   

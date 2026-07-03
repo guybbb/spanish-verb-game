@@ -1,12 +1,13 @@
 .quizLayout {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh; /* Modern browsers */
+    /* Exactly one viewport tall: when the mobile keyboard opens the layout
+       compresses instead of leaving scrollable slack that pushes the
+       question off-screen */
+    height: 100vh;
+    height: 100dvh; /* Modern browsers */
     background-color: #fff;
-    /* Let the browser handle keyboard naturally */
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
   }
   
   .quizHeader {
